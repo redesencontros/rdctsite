@@ -1,0 +1,6551 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rdct</title>
+
+<style>
+/* =====================================================
+   RESET E VARIÁVEIS
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --page-bg: #F5F5F5;
+    --page-fg: #1A1A1A;
+    --page-hover: #888888;
+    --panel-bg: #F5F5F5;
+    --panel-border: #cccccc;
+    --photo-overlay: rgba(245,245,245,0.55);
+    --font-scale: 1;
+    --site-font-size: 16px;
+}
+
+body.dark-mode {
+    --page-bg: #1A1A1A;
+    --page-fg: #F5F5F5;
+    --page-hover: #888888;
+    --panel-bg: #1A1A1A;
+    --panel-border: #555555;
+    --photo-overlay: rgba(26,26,26,0.55);
+}
+
+html, body {
+    width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    background: var(--page-bg);
+    color: var(--page-fg);
+    font-family: sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+::selection {
+    background: rgba(128,128,128,0.35);
+    color: inherit;
+}
+   /* =====================================================
+   BLOQUEIO DE SELEÇÃO DE TEXTO
+===================================================== */
+
+*,
+*::before,
+*::after {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+
+/* EXCEÇÃO: EMAIL */
+
+#emailContact,
+#emailContact * {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+}
+
+/* =====================================================
+   TYPOGRAPHY
+===================================================== */
+
+@font-face {
+    font-family: "MyFont";
+    src: url("https://redesencontros.github.io/rdctsite/ativos/fontes/jost.woff2") format("woff2");
+    font-weight: 370;
+    font-style: normal;
+}
+
+/* =====================================================
+   BOIDS BACKGROUND
+===================================================== */
+
+#background {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: var(--page-bg);
+    opacity: 1;
+    transition: opacity 0.6s ease;
+}
+
+#canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* =====================================================
+   CENA DE ABERTURA
+===================================================== */
+
+#openingScene {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--page-bg);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: none;
+}
+
+#openingLogo {
+    display: block;
+    width: clamp(60px, 27vw, 105px);
+    height: auto;
+    opacity: 0;
+    transform: scale(1);
+    transform-origin: center;
+    will-change: transform, opacity;
+}
+
+#openingScene.playing #openingLogo {
+    animation: openingSequence 3.2s linear forwards;
+}
+
+/* TRANSIÇÃO PARA A PÁGINA BERNARDO STUMPF */
+
+#pageTransition {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: var(--page-bg);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+}
+
+#pageTransition.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+@keyframes openingSequence {
+    0% {
+        opacity: 0;
+        transform: scale(1);
+    }
+    18.75% {
+        opacity: 1;
+        transform: scale(1.0375);
+    }
+    81.25% {
+        opacity: 1;
+        transform: scale(1.1625);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(1.2);
+    }
+}
+
+body.intro-active #background,
+body.intro-active #header,
+body.intro-active #mainMenu,
+body.intro-active #homeAnimation,
+body.intro-active #siteControls,
+body.intro-active #emailContact {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* =====================================================
+   HOME — ANIMAÇÃO DE PALAVRAS
+===================================================== */
+
+#homeAnimation {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 90vw;
+    text-align: center;
+    font-family: MyFont, sans-serif;
+    font-weight: 370;
+    font-size: calc(16px * var(--font-scale));
+    line-height: 1.4;
+    color: var(--page-fg);
+    pointer-events: none;
+    opacity: 0;
+    visibility: visible;
+    transition: opacity 0.6s ease;
+}
+
+#homeAnimation.visible {
+    opacity: 1;
+}
+
+#homeAnimation.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+#homeWord {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 150px;
+    text-align: center;
+    overflow-wrap: anywhere;
+}
+
+#homeWord img {
+    display: block;
+    flex: 0 0 150px;
+    width: 150px;
+    height: 150px;
+    min-width: 150px;
+    min-height: 150px;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    object-position: center;
+    margin: 0 auto;
+}
+/* =====================================================
+   HOME — ZOOM SUAVE DURANTE TODO O CICLO
+===================================================== */
+
+#homeWord {
+    transform-origin: center center;
+}
+
+#homeWord.zooming {
+    animation: homeWordZoom 3.2s linear forwards;
+}
+
+@keyframes homeWordZoom {
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.05);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #homeWord.zooming {
+        animation-duration: 0.01ms;
+    }
+}
+/* =====================================================
+   LOGO DO CABEÇALHO
+===================================================== */
+
+#header {
+    position: fixed;
+    top: 5vh;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1001;
+    pointer-events: auto;
+    cursor: pointer;
+    transition: opacity 0.6s ease;
+}
+
+#header img {
+    display: block;
+    width: clamp(30px, 18vw, 70px);
+    height: auto;
+    cursor: pointer;
+}
+
+/* =====================================================
+   TYPOGRAPHY SHARED
+===================================================== */
+
+#mainMenu,
+#emailContact,
+#contentWindow,
+#siteControls {
+    font-family: MyFont, sans-serif;
+    font-weight: 370;
+    color: var(--page-fg);
+}
+
+/* =====================================================
+   MAIN MENU
+===================================================== */
+
+#mainMenu {
+    position: fixed;
+    top: 5vh;
+    left: 30px;
+    transform: none;
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    font-size: calc(var(--site-font-size) * var(--font-scale));
+    line-height: 1.4;
+    transition: opacity 0.6s ease;
+}
+
+.menuItem {
+    position: relative;
+    color: var(--page-fg);
+    white-space: nowrap;
+    cursor: pointer;
+    text-transform: none;
+    transition: color 0.2s ease;
+}
+
+.menuItem:hover {
+    color: var(--page-hover);
+}
+
+/* =====================================================
+   CONTENT WINDOW
+===================================================== */
+
+#contentWindow {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 30;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    max-height: 70vh;
+    overflow: hidden;
+    font-size: calc(
+    var(--site-font-size) *
+    var(--font-scale) *
+    var(--content-fit-scale, 1)
+);
+    line-height: 1.5;
+    text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.6s ease,
+        visibility 0s linear 0.6s;
+    pointer-events: none;
+}
+
+#contentWindow.open {
+    visibility: visible;
+    transition:
+        opacity 0.6s ease,
+        visibility 0s;
+}
+
+#contentWindow.open.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#contentWindow.open:not(.network) {
+    display: block;
+}
+
+#contentWindow.plain,
+#contentWindow.realization {
+    background: transparent;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-radius: 0;
+}
+
+/* POSICIONAMENTO DA JANELA DE REALIZAÇÕES — DESKTOP */
+@media (min-width: 601px) {
+    #contentWindow.realization {
+        top: 22vh;
+        transform: translateX(-50%);
+    }
+}
+
+/* =====================================================
+   CONTENT TEXT
+===================================================== */
+
+#contentText {
+    width: 100%;
+    min-width: 0;
+    max-height: 70vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: 40px max(0px, calc((100vw - 60px - 850px) / 2));
+    white-space: pre-line;
+    color: var(--page-fg);
+    overflow-wrap: anywhere;
+}
+
+#contentText p {
+    margin-top: 0;
+    margin-bottom: 1em;
+}
+
+/* =====================================================
+   INDICADOR DE CARREGAMENTO
+===================================================== */
+
+#contentWindow.open.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: min(70vh, 500px);
+    max-height: 70vh;
+    overflow: hidden;
+    text-align: center;
+}
+
+#contentWindow.open.loading #contentText {
+    display: none;
+}
+
+#contentWindow.open.loading::after {
+    content: "";
+    display: block;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    border: 2px solid var(--panel-border);
+    border-top-color: var(--page-fg);
+    border-radius: 50%;
+    animation: loadingSpin 0.8s linear infinite;
+}
+
+@keyframes loadingSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* =====================================================
+   EMAIL
+===================================================== */
+
+#emailContact {
+    position: fixed;
+    bottom: 3vh;
+    right: 30px;
+    z-index: 50;
+    text-align: right;
+    white-space: nowrap;
+    font-size: calc(16px * var(--font-scale));
+    -webkit-user-select: text;
+    user-select: text;
+    transition: opacity 0.6s ease;
+}
+
+#emailContact a {
+    color: var(--page-fg);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-user-select: text;
+    user-select: text;
+    transition: color 0.2s ease;
+}
+
+#emailContact a:hover {
+    color: var(--page-hover);
+}
+
+/* =====================================================
+   CONTROLES DO SITE
+===================================================== */
+
+#siteControls {
+    position: fixed;
+    left: 30px;
+    bottom: 3vh;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    font-size: calc(14px * var(--font-scale));
+    line-height: 1;
+    white-space: nowrap;
+    transition: opacity 0.6s ease;
+}
+
+.controlGroup {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.siteControl {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--page-fg);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    cursor: pointer;
+    padding: 3px 4px;
+    transition: color 0.2s ease;
+}
+
+.siteControl:hover {
+    color: var(--page-hover);
+}
+
+.siteControl.active {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.controlDivider {
+    width: 1px;
+    height: 15px;
+    background: var(--panel-border);
+}
+
+/* =====================================================
+   REDE — JANELA E NAVEGAÇÃO POR MOVIMENTOS
+===================================================== */
+
+#contentWindow.network {
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    position: fixed;
+    width: 100vw;
+    height: 50vh;
+    max-height: 50vh;
+    overflow: hidden;
+}
+
+#contentWindow.network.open {
+    display: flex;
+}
+
+/* TÍTULO FIXO */
+
+#networkFixedHeader {
+    display: none;
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 0 20px 12px;
+    text-align: center;
+    font-size: 1em;
+    line-height: 1.4;
+    font-weight: 700;
+    color: var(--page-fg);
+}
+
+#contentWindow.network.open #networkFixedHeader {
+    display: block;
+}
+
+/* CARREGAMENTO */
+
+#contentWindow.network.open.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 50vh;
+    max-height: 50vh;
+    overflow: hidden;
+}
+
+#contentWindow.network.open.loading #networkFixedHeader,
+#contentWindow.network.open.loading #contentText,
+#contentWindow.network.open.loading #networkStepControl {
+    display: none;
+}
+
+/* JANELA DE EXIBIÇÃO */
+
+#contentWindow.network #contentText {
+    display: block;
+    position: relative;
+    flex: 1 1 0;
+    width: 100%;
+    height: 0;
+    min-height: 0;
+    max-height: none;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    white-space: normal;
+    text-align: center;
+    scrollbar-width: none;
+    touch-action: pan-y;
+}
+
+#contentWindow.network #contentText::-webkit-scrollbar {
+    display: none;
+}
+
+/* SEQUÊNCIA DE MOVIMENTOS */
+
+#networkContent {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 850px;
+    min-height: 0;
+    margin-left: auto;
+    margin-right: auto;
+    transform: translateY(0);
+    transition: transform 550ms cubic-bezier(0.22, 0.61, 0.36, 1);
+    will-change: transform;
+}
+
+/* CADA PARADA TEM A ALTURA EXATA DA JANELA */
+
+#networkContent .networkStop {
+    flex: 0 0 var(--network-step-height, 1px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    width: 100%;
+    height: var(--network-step-height, 1px);
+    min-height: 0;
+    max-height: var(--network-step-height, 1px);
+    padding: 12px 20px;
+    overflow: hidden;
+}
+
+/* NÚCLEO REGULAR — QUATRO INTEGRANTES NA MESMA JANELA */
+
+#networkContent .networkCore {
+    padding: 12px 0;
+}
+
+#networkContent .networkCore > .networkCategory {
+    display: none;
+}
+
+#networkContent .networkCore .networkPeople {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+    align-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    margin: 0 auto;
+    gap: 14px;
+    max-width: none;
+}
+
+#networkContent .networkCore .networkPerson {
+    --network-photo-size: min(24vh, 22vw, 260px);
+    cursor: default;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 100%;
+    text-align: center;
+}
+
+#networkContent .networkCore .networkPerson::before {
+    display: none;
+}
+
+#networkContent .networkCore .networkPhoto {
+    display: block;
+    cursor: pointer;
+    flex: 0 1 auto;
+    width: var(--network-photo-size);
+    max-width: 100%;
+    min-width: 0;
+    color: inherit;
+}
+
+#networkContent .networkCore .networkPhoto img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    margin: 0;
+}
+
+#networkContent .networkCore .networkName {
+    display: inline-block;
+    cursor: pointer;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+    color: var(--page-fg);
+    font-size: 0.95em;
+    line-height: 1.3;
+    text-align: center;
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+
+/* INTEGRANTES */
+
+#networkContent .networkPerson {
+    --network-photo-size: clamp(200px, 30vh, 250px);
+    position: relative;
+    cursor: default;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    color: var(--page-fg);
+    text-decoration: none;
+}
+
+/* FOTOGRAFIA */
+
+#networkContent .networkPerson img {
+    display: block;
+    cursor: pointer;
+    width: var(--network-photo-size);
+    height: var(--network-photo-size);
+    max-width: 100%;
+    margin: 0 0 10px;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center;
+}
+
+/* SEM SOBREPOSIÇÃO DE COR SOBRE A FOTO */
+
+/* NOME */
+
+#networkContent .networkPerson span {
+    display: block;
+    position: relative;
+    cursor: pointer;
+    color: var(--page-fg);
+    text-align: center;
+    text-decoration: none;
+    line-height: 1.3;
+    transition: color 0.2s ease;
+}
+
+#networkContent .networkPerson span:hover {
+    color: var(--page-hover);
+}
+
+/* LINKS */
+
+#contentWindow.network #contentText a.networkPerson,
+#contentWindow.network #contentText a.networkPerson:link,
+#contentWindow.network #contentText a.networkPerson:visited {
+    color: var(--page-fg);
+    text-decoration: none;
+}
+
+/* PARCERIAS */
+
+#networkContent .networkPartnerships {
+    padding: 12px 20px;
+}
+
+#networkContent .networkPartners {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+    overflow: hidden;
+    gap: 7px;
+}
+
+#networkContent .networkPartners a {
+    display: block;
+    max-width: 100%;
+    color: var(--page-fg);
+    text-decoration: none;
+    text-align: center;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease;
+}
+
+#networkContent .networkPartners a:hover {
+    color: var(--page-hover);
+}
+
+/* =====================================================
+   REDE — INDICADOR MORFOLÓGICO DE NAVEGAÇÃO
+===================================================== */
+
+#contentWindow.network {
+    overflow: visible;
+}
+
+/* BOTÃO */
+
+#networkStepControl {
+    appearance: none;
+    position: absolute;
+    left: 50%;
+    bottom: -39px;
+    top: auto;
+    transform: translateX(-50%);
+    z-index: 35;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 30px;
+    padding: 0;
+
+    border: none;
+    background: transparent;
+    color: var(--page-fg);
+
+    cursor: pointer;
+
+    transition:
+        color 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* SVG */
+
+#networkArrow {
+    display: block;
+    width: 42px;
+    height: 30px;
+    overflow: visible;
+}
+
+/* FORMA */
+
+#networkArrowShape {
+    fill: currentColor;
+}
+
+/* HOVER */
+
+#networkStepControl:hover {
+    color: var(--page-hover);
+    transform: translate(-50%, 3px);
+}
+
+/* HOVER NAS PARCERIAS */
+
+#networkStepControl.partnerships:hover {
+    transform: translate(-50%, -3px);
+}
+
+/* FOCO DE TECLADO */
+
+#networkStepControl:focus-visible {
+    outline: 1px solid var(--page-hover);
+    outline-offset: 3px;
+}
+
+/* OCULTA QUANDO NÃO HÁ OUTRO MOVIMENTO */
+
+#networkStepControl[hidden] {
+    display: none;
+}
+
+/* MOVIMENTO REDUZIDO */
+
+@media (prefers-reduced-motion: reduce) {
+    #networkStepControl {
+        transition-duration: 0.01ms;
+    }
+}
+
+/* =====================================================
+   MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    #header {
+        top: 35px;
+        right: 25px;
+        left: auto;
+        transform: none;
+    }
+
+    #header img {
+        width: clamp(40px, 18vw, 70px);
+    }
+
+    #mainMenu {
+        top: 35px;
+        left: 20px;
+        transform: none;
+        font-size: calc(var(--site-font-size) * var(--font-scale));
+        gap: 5px;
+    }
+
+
+    #homeAnimation {
+        width: calc(100vw - 40px);
+        font-size: calc(13px * var(--font-scale));
+    }
+
+    #contentWindow {
+        width: 100vw;
+        max-width: none;
+        max-height: 65vh;
+        border-radius: 10px;
+    }
+
+    #contentText {
+        max-height: 65vh;
+        padding: 25px 0;
+font-size: inherit;
+        line-height: 1.4;
+    }
+
+    #contentWindow.open.loading {
+        height: 65vh;
+        max-height: 65vh;
+    }
+
+    #contentWindow.open.loading::after {
+        width: 26px;
+        height: 26px;
+        flex-basis: 26px;
+    }
+
+    /* REDE */
+
+    #contentWindow.network {
+        width: 100vw;
+        height: 50vh;
+        max-height: 50vh;
+    }
+
+    #contentWindow.network #contentText {
+        padding: 0;
+        font-size: inherit;
+        line-height: 1.4;
+    }
+
+    #networkContent .networkPerson {
+        --network-photo-size: min(140px, calc(100vw - 40px));
+    }
+
+    #networkContent .networkCore {
+    padding: 10px 0;
+}
+
+    #networkContent .networkCore .networkPeople {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 8px 10px;
+    }
+
+    #networkContent .networkCore .networkPerson {
+        --network-photo-size: min(17vh, 100%, calc((100vw - 90px) / 2));
+        gap: 5px;
+    }
+
+    #networkContent .networkCore .networkName {
+        font-size: 0.95em;
+    }
+
+    #networkContent .networkStop {
+        padding: 10px 18px;
+    }
+
+    #networkContent .networkPartners {
+        gap: 6px;
+    }
+
+       #emailContact {
+        bottom: 20px;
+        right: 20px;
+        font-size: calc(13px * var(--font-scale));
+    }
+
+    #siteControls {
+        left: 20px;
+        bottom: 20px;
+        gap: 8px;
+        font-size: calc(12px * var(--font-scale));
+    }
+}
+
+/* =====================================================
+   TELAS COM POUCA ALTURA
+===================================================== */
+
+@media (max-height: 600px) {
+
+    #contentWindow.network {
+        height: 50vh;
+        max-height: 50vh;
+    }
+
+    #networkContent .networkPerson {
+        --network-photo-size: min(115px, calc(100vw - 40px));
+    }
+
+    #networkContent .networkCore .networkPerson {
+        --network-photo-size: min(19vh, 21vw, 210px);
+    }
+
+    #networkContent .networkStop {
+        padding-top: 6px;
+        padding-bottom: 6px;
+    }
+
+    #networkContent .networkPartnerships {
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+
+    #networkContent .networkPartners {
+        gap: 4px;
+    }
+}
+
+/* =====================================================
+   MOBILE — ORIENTAÇÃO HORIZONTAL
+===================================================== */
+
+@media (orientation: landscape) and
+(max-height: 600px) and
+(max-width: 950px) {
+
+    #header {
+        top: 15px;
+        right: 20px;
+        left: auto;
+        transform: none;
+    }
+
+    #header img {
+        width: clamp(40px, 9vw, 70px);
+    }
+
+    #mainMenu {
+        top: 15px;
+        left: 20px;
+        right: 100px;
+        transform: none;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 18px;
+        font-size: calc(12px * var(--font-scale));
+        line-height: 1.3;
+    }
+
+
+    #homeAnimation {
+        width: 85vw;
+        font-size: calc(12px * var(--font-scale));
+    }
+
+    #contentWindow {
+        top: 55%;
+        width: 100vw;
+        max-width: none;
+        max-height: 70dvh;
+        font-size: calc(
+    12px *
+    var(--font-scale) *
+    var(--content-fit-scale, 1)
+);
+    }
+
+    #contentText {
+        max-height: 70dvh;
+        padding: 12px 0;
+font-size: inherit;
+        line-height: 1.3;
+    }
+
+    #contentWindow.open.loading {
+        top: 50%;
+        height: 70dvh;
+        max-height: 70dvh;
+    }
+
+    /* REDE */
+
+    #contentWindow.network {
+        top: 50%;
+        width: 100vw;
+        height: 50vh;
+        max-height: 50vh;
+    }
+
+    #contentWindow.network #contentText {
+        padding: 0;
+        font-size: inherit;
+        overflow: hidden;
+    }
+
+    #contentWindow.network.open.loading {
+        height: 50vh;
+        max-height: 50vh;
+    }
+
+    #networkContent .networkPerson {
+        --network-photo-size: min(115px, 22vh);
+    }
+
+    #networkContent .networkCore {
+        padding: 6px 10px;
+    }
+
+    #networkContent .networkCore .networkPeople {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+        width: calc(100% - 36px);
+        gap: 5px 8px;
+    }
+
+    #networkContent .networkCore .networkPerson {
+        --network-photo-size: min(15vh, 18vw, 125px);
+        gap: 1px;
+    }
+
+    #networkContent .networkPartners {
+        gap: 4px;
+    }
+
+    #networkContent .networkPartners a {
+        font-size: 1em;
+        line-height: 1.2;
+    }
+
+        #emailContact {
+        bottom: 10px;
+        right: 15px;
+        font-size: calc(11px * var(--font-scale));
+    }
+
+    #siteControls {
+        bottom: 10px;
+        left: 15px;
+        font-size: calc(11px * var(--font-scale));
+        gap: 7px;
+    }
+}
+
+/* =====================================================
+   TEMA ESCURO — CONTEÚDO CARREGADO
+===================================================== */
+
+body.dark-mode #contentText,
+body.dark-mode #contentText * {
+    color: var(--page-fg) !important;
+}
+
+body.dark-mode #contentText a {
+    color: var(--page-fg) !important;
+}
+
+/* =====================================================
+   ACESSIBILIDADE — MOVIMENTO REDUZIDO
+===================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    #contentWindow,
+    #contentText,
+    #homeAnimation,
+    #background,
+    #header,
+    #mainMenu,
+    #siteControls,
+    #emailContact,
+    #networkContent,
+    .networkProgressDot {
+        transition-duration: 0.01ms;
+    }
+
+    #openingScene.playing #openingLogo {
+        animation-duration: 0.01ms;
+    }
+
+    #contentWindow.open.loading::after {
+        animation-duration: 2s;
+    }
+}
+
+/* =====================================================
+   MOBILE — RODAPÉ CENTRALIZADO
+===================================================== */
+
+@media (max-width: 600px) {
+
+    #emailContact {
+        left: 50%;
+        right: auto;
+        bottom: calc(48px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        text-align: center;
+        white-space: normal;
+        font-size: calc(13px * var(--font-scale));
+    }
+
+    #siteControls {
+        left: 50%;
+        right: auto;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        justify-content: center;
+        width: max-content;
+        max-width: calc(100vw - 20px);
+        gap: 8px;
+        font-size: calc(12px * var(--font-scale));
+    }
+
+    .siteControl {
+        outline-color: var(--page-hover);
+    }
+
+    .siteControl:focus,
+    .siteControl:active {
+        background: transparent;
+        color: var(--page-fg);
+        box-shadow: none;
+    }
+}
+
+/* =====================================================
+   RODAPÉ — CELULARES NA HORIZONTAL
+===================================================== */
+
+@media (orientation: landscape) and
+(max-height: 600px) and
+(max-width: 950px) {
+
+    #emailContact {
+        left: 50%;
+        right: auto;
+        bottom: calc(38px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        text-align: center;
+        white-space: normal;
+        font-size: calc(11px * var(--font-scale));
+    }
+
+    #siteControls {
+        left: 50%;
+        right: auto;
+        bottom: calc(7px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        justify-content: center;
+        width: max-content;
+        max-width: calc(100vw - 20px);
+        gap: 7px;
+        font-size: calc(11px * var(--font-scale));
+    }
+
+    .siteControl:focus,
+    .siteControl:active {
+        background: transparent;
+        color: var(--page-fg);
+        box-shadow: none;
+    }
+}
+/* =====================================================
+   REDE — FOTOGRAFIAS SEMPRE QUADRADAS
+===================================================== */
+
+/* DESKTOP — QUATRO FOTOS */
+
+#networkContent .networkCore .networkPerson {
+    --network-photo-size:
+        min(24vh, calc((100vw - 150px) / 4), 260px);
+}
+
+#networkContent .networkCore .networkPhoto {
+    display: block;
+    flex: 0 0 var(--network-photo-size);
+    width: var(--network-photo-size);
+    height: var(--network-photo-size);
+    max-width: none;
+    min-width: 0;
+}
+
+#networkContent .networkCore .networkPhoto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center;
+}
+
+
+/* FOTOS EM ESTRUTURAS INDIVIDUAIS */
+
+#networkContent .networkPerson img {
+    width: var(--network-photo-size);
+    height: var(--network-photo-size);
+    max-width: none;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center;
+}
+
+
+/* MOBILE — DUAS COLUNAS */
+
+@media (max-width: 600px) {
+
+    #networkContent .networkCore .networkPerson {
+        --network-photo-size:
+            min(17vh, calc((100vw - 90px) / 2), 140px);
+    }
+
+    #networkContent .networkCore .networkPhoto {
+        flex: 0 0 var(--network-photo-size);
+        width: var(--network-photo-size);
+        height: var(--network-photo-size);
+    }
+
+    #networkContent .networkCore .networkPhoto img {
+        width: 100%;
+        height: 100%;
+    }
+
+    #networkContent .networkPerson {
+        --network-photo-size:
+            min(140px, calc(100vw - 40px));
+    }
+}
+
+
+/* TELAS COM POUCA ALTURA */
+
+@media (max-height: 600px) {
+
+    #networkContent .networkCore .networkPerson {
+        --network-photo-size:
+            min(19vh, calc((100vw - 150px) / 4), 210px);
+    }
+}
+
+
+/* AVISO — QUALQUER TELA EM ORIENTAÇÃO HORIZONTAL */
+
+@media (orientation: landscape) and (max-width: 1200px) {
+
+    #orientationWarning {
+        display: flex;
+    }
+
+}
+/* =====================================================
+   REDE — HOVER NA FOTO TAMBÉM ALTERA A COR DO NOME
+===================================================== */
+
+/* TEMA CLARO */
+
+#networkContent .networkPerson:hover .networkName,
+#networkContent .networkPerson:hover span {
+    color: var(--page-hover);
+}
+
+/* TEMA ESCURO */
+
+body.dark-mode #networkContent .networkPerson:hover .networkName,
+body.dark-mode #networkContent .networkPerson:hover span {
+    color: var(--page-hover) !important;
+}
+/* =====================================================
+   REDE — AJUSTE FINAL DAS FOTOS E ÁREAS CLICÁVEIS
+===================================================== */
+
+/* LINKS DOS INTEGRANTES */
+
+#networkContent .networkCore .networkPerson {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: var(--network-photo-size);
+    height: auto;
+    min-width: 0;
+    max-width: 100%;
+
+    cursor: default;
+    pointer-events: none;
+}
+
+/* A FOTO É UMA ÁREA CLICÁVEL INDEPENDENTE */
+
+#networkContent .networkCore .networkPerson img {
+    display: block;
+
+    width: var(--network-photo-size);
+    height: var(--network-photo-size);
+
+    max-width: 100%;
+    flex: 0 0 auto;
+
+    margin: 0 0 8px;
+
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    object-position: center;
+
+    cursor: pointer;
+    pointer-events: auto;
+}
+
+/* O NOME É CLICÁVEL SOMENTE SOBRE O TEXTO */
+
+#networkContent .networkCore .networkPerson span {
+    display: table;
+
+    width: fit-content;
+    max-width: 100%;
+
+    margin: 0 auto;
+
+    cursor: pointer;
+    pointer-events: auto;
+
+    font-size: 0.95em;
+    text-align: center;
+    line-height: 1.3;
+
+    white-space: nowrap;
+    overflow-wrap: normal;
+
+    transition: color 0.2s ease;
+}
+
+/* HOVER SOBRE A FOTO OU O NOME */
+
+#networkContent .networkCore .networkPerson:hover span {
+    color: var(--page-hover);
+}
+
+/* =====================================================
+   DUAS COLUNAS — FOTOS MAIS PRÓXIMAS
+===================================================== */
+
+@media (max-width: 600px) {
+
+    #networkContent .networkCore .networkPeople {
+        display: grid;
+
+        grid-template-columns: repeat(2, max-content);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+
+        justify-content: center;
+        justify-items: center;
+        align-items: center;
+        align-content: center;
+
+        width: 100%;
+        max-width: 100%;
+
+        margin: 0 auto;
+
+        column-gap: clamp(12px, 4vw, 24px);
+        row-gap: 40px;
+    }
+
+    #networkContent .networkCore .networkPerson {
+        --network-photo-size:
+            min(17vh, calc((100vw - 70px) / 2), 140px);
+
+        width: var(--network-photo-size);
+        height: auto;
+        max-width: 100%;
+    }
+
+    #networkContent .networkCore .networkName,
+#networkContent .networkCore .networkPerson span {
+    font-size: 0.85em !important;
+    white-space: nowrap;
+}
+
+}
+
+/* =====================================================
+   CELULARES NA HORIZONTAL
+===================================================== */
+
+@media (orientation: landscape) and
+(max-height: 600px) and
+(max-width: 950px) {
+
+    #networkContent .networkCore .networkPeople {
+        display: grid;
+
+        grid-template-columns: repeat(2, max-content);
+        grid-template-rows: repeat(2, minmax(0, 1fr));
+
+        justify-content: center;
+        justify-items: center;
+        align-items: center;
+        align-content: center;
+
+        width: 100%;
+        max-width: 100%;
+
+        margin: 0 auto;
+
+        column-gap: clamp(12px, 3vw, 24px);
+        row-gap: 5px;
+    }
+
+    #networkContent .networkCore .networkPerson {
+        --network-photo-size:
+            min(15vh, 18vw, 125px);
+
+        width: var(--network-photo-size);
+        height: auto;
+        max-width: 100%;
+    }
+
+}
+
+/* =====================================================
+   DESKTOP — INTERAÇÃO RESTRITA A FOTO E NOME
+===================================================== */
+
+@media (min-width: 601px) {
+
+    #networkContent .networkCore .networkPeople {
+        justify-items: center;
+    }
+
+    #networkContent .networkCore .networkPerson {
+        width: var(--network-photo-size);
+        height: auto;
+        pointer-events: none;
+    }
+
+}
+/* ÍCONE DE INVERSÃO DE CORES */
+
+#themeToggle {
+    font-size: 1.3em;
+}
+
+/* =====================================================
+   AVISO — ORIENTAÇÃO VERTICAL
+===================================================== */
+
+#orientationWarning {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+
+    background: var(--page-bg);
+    color: var(--page-fg);
+
+    font-family: MyFont, sans-serif;
+    font-weight: 370;
+    font-size: calc(15px * var(--font-scale));
+    line-height: 1.4;
+    text-align: center;
+}
+
+/* CELULARES NA HORIZONTAL */
+
+@media (orientation: landscape) and
+(max-height: 600px) and
+(max-width: 950px) and
+(pointer: coarse) {
+
+    #orientationWarning {
+        display: flex;
+    }
+
+}
+
+
+/* =====================================================
+   REALIZAÇÕES — ROLAGEM VERTICAL LIVRE
+===================================================== */
+
+#contentWindow.realization {
+    display: block;
+    width: 100vw;
+    max-height: 78vh;
+    overflow: hidden;
+}
+
+#contentWindow.realization #contentText {
+    width: calc(100% - 60px);
+margin: 0 auto;
+    max-height: 78vh;
+    padding: 0 max(0px, calc((100vw - 60px - 850px) / 2));
+    overflow-x: hidden;
+    overflow-y: auto;
+    white-space: normal;
+    user-select: text;
+    -webkit-user-select: text;
+    font-size: inherit;
+}
+
+.realizationPage {
+    width: 100%;
+    max-width: 850px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 38px;
+}
+
+.realizationBlock {
+    width: 100%;
+    min-width: 0;
+}
+
+.realizationPresentation h1 {
+    margin: 0 0 14px;
+    font-size: 1.3em;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.realizationPresentation h1 strong {
+    font-weight: 700;
+}
+
+.realizationPresentation h1 .realizationYear {
+    font-size: 0.75em;
+    font-weight: 400;
+}
+
+.realizationPresentation .realizationDescription {
+    max-width: 100%;
+}
+
+.realizationTextItem {
+    margin-bottom: 28px;
+}
+
+.realizationTextItem:last-child {
+    margin-bottom: 0;
+}
+
+.realizationMeta {
+    margin-top: 10px;
+    font-size: 0.88em;
+    line-height: 1.4;
+}
+
+.realizationMetaTitle {
+    margin-bottom: 5px;
+    font-weight: 500;
+}
+
+.realizationMetaDescription,
+.realizationMetaCredit,
+.realizationMetaSource {
+    margin-top: 4px;
+}
+
+.realizationMetaLabel {
+    font-weight: 500;
+}
+
+.realizationMediaItem {
+    width: 100%;
+    margin-bottom: 24px;
+}
+
+.realizationMediaItem:last-child {
+    margin-bottom: 0;
+}
+#contentWindow.realization .realizationCredits {
+    font-size: 0.85em;
+    line-height: 1.4;
+}
+/* =====================================================
+   REALIZAÇÕES — VÍDEOS EM DUAS COLUNAS NO DESKTOP
+===================================================== */
+
+@media (min-width: 601px) {
+
+    #contentWindow.realization
+    .realizationSection.realization-video {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-content: center;
+        align-items: start;
+        column-gap: 24px;
+        row-gap: 24px;
+    }
+
+    #contentWindow.realization
+    .realizationSection.realization-video
+    > .realizationMediaItem {
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+    }
+
+    /* Centraliza o último vídeo quando estiver sozinho */
+
+    #contentWindow.realization
+    .realizationSection.realization-video
+    > .realizationMediaItem:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        width: calc((100% - 24px) / 2);
+        justify-self: center;
+    }
+
+}
+
+/* MOBILE — VÍDEOS EMPILHADOS */
+
+@media (max-width: 1000px) {
+
+    #contentWindow.realization
+    .realizationSection.realization-video {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 24px;
+    }
+
+    #contentWindow.realization
+    .realizationSection.realization-video
+    > .realizationMediaItem {
+        width: 100%;
+        margin: 0;
+    }
+
+}
+
+
+.realizationVideo,
+.realizationVideoFrame {
+    display: block;
+    width: 100%;
+    max-height: 68vh;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    border: 0;
+}
+
+.realizationAudio {
+    display: block;
+    width: 100%;
+    max-width: 760px;
+}
+
+.realizationEmbedFrame {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+}
+
+.realizationEmbedFrame.audioEmbed {
+    max-width: 760px;
+    height: 166px;
+}
+
+.realizationEmbedFrame.deezerEmbed {
+    height: 90px;
+}
+
+.realizationEmbedFrame.spotifyEmbed {
+    height: 152px;
+}
+
+.realizationEmbedFrame.instagramEmbed {
+    width: min(100%, 540px);
+    height: 650px;
+    margin: 0 auto;
+}
+
+.realizationEmbedFrame.textEmbed {
+    width: 100%;
+    height: 70vh;
+    min-height: 420px;
+}
+
+.realizationGallery {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+}
+
+.realizationGalleryTrack {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 4px 2px 12px;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--panel-border) transparent;
+}
+
+.realizationGalleryTrack::-webkit-scrollbar {
+    height: 5px;
+}
+
+.realizationGalleryTrack::-webkit-scrollbar-thumb {
+    background: var(--panel-border);
+    border-radius: 5px;
+}
+
+.realizationGalleryItem {
+    flex: 0 0 auto;
+    max-width: 82%;
+    margin: 0;
+    scroll-snap-align: start;
+}
+
+.realizationGalleryItem img {
+    display: block;
+    width: auto;
+    height: 52vh;
+    max-width: 100%;
+    object-fit: contain;
+}
+
+.realizationGalleryArrow {
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 44px;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 1px solid var(--panel-border);
+    border-radius: 2px;
+    background: var(--panel-bg);
+    color: var(--page-fg);
+    font: inherit;
+    font-size: 27px;
+    line-height: 1;
+    cursor: pointer;
+    opacity: 0.88;
+    transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.realizationGalleryArrow:hover {
+    color: var(--page-hover);
+    opacity: 1;
+}
+
+.realizationGalleryArrow.previous {
+    left: 5px;
+}
+
+.realizationGalleryArrow.next {
+    right: 5px;
+}
+
+.realizationGalleryArrow[hidden] {
+    display: none;
+}
+
+.realizationEmpty {
+    text-align: center;
+    opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+    #contentWindow.realization {
+        max-height: 65vh;
+    }
+
+    #contentWindow.realization #contentText {
+        max-height: 65vh;
+        padding: 25px 0;
+        width: 100%;
+margin: 0;
+    }
+
+    .realizationPage {
+        gap: 28px;
+    }
+
+    .realizationGalleryItem img {
+        height: 36vh;
+        max-width: 82vw;
+    }
+
+    .realizationGalleryArrow {
+        width: 30px;
+        height: 40px;
+        font-size: 24px;
+    }
+
+    .realizationEmbedFrame.instagramEmbed {
+        height: 600px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 600px) and (max-width: 950px) {
+    #contentWindow.realization,
+    #contentWindow.realization #contentText {
+        max-height: 70dvh;
+    }
+
+    #contentWindow.realization #contentText {
+        padding: 14px 0;
+    }
+
+    .realizationGalleryItem img {
+        height: 52dvh;
+    }
+}
+
+/* =====================================================
+   REALIZAÇÕES — LIMITE INFERIOR DA JANELA
+===================================================== */
+
+@media (min-width: 601px) {
+
+    #contentWindow.realization {
+        max-height: 65vh;
+    }
+
+    #contentWindow.realization #contentText {
+        max-height: 65vh;
+    }
+
+}
+/* =====================================================
+   LARGURA GLOBAL — TODAS AS JANELAS DE CONTEÚDO
+===================================================== */
+
+/* DESKTOP */
+
+#contentWindow,
+#contentWindow.network,
+#contentWindow.realization {
+    box-sizing: border-box;
+    width: min(850px, calc(100vw - 60px));
+    max-width: 850px;
+}
+#contentWindow.realizationCatalog {
+    width: min(1500px, calc(100vw - 60px));
+    max-width: 1500px;
+}
+
+
+/* MOBILE E CELULARES NA HORIZONTAL */
+
+@media (max-width: 600px),
+(orientation: landscape) and
+(max-height: 600px) and
+(max-width: 950px) {
+
+    #contentWindow,
+    #contentWindow.network,
+    #contentWindow.realization {
+        width: min(850px, calc(100vw - 40px));
+        max-width: 850px;
+    }
+
+}
+
+
+/* =====================================================
+   CONTEÚDO INTERNO — SEM MARGENS LATERAIS ADICIONAIS
+===================================================== */
+
+/* SOBRE */
+
+#contentWindow.plain #contentText {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+
+/* REALIZAÇÕES */
+
+#contentWindow.realization #contentText {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    padding-left: 0;
+    padding-right: 0;
+}
+
+
+/* REDE — TÍTULO FIXO */
+
+#networkFixedHeader {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+
+/* REDE — ÁREAS DE CONTEÚDO */
+
+#networkContent .networkStop {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#networkContent .networkCore {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+#networkContent .networkCore .networkPeople {
+    width: 100%;
+    max-width: 100%;
+}
+/* =====================================================
+   REALIZAÇÕES — ROLAGEM SEM BARRA VISÍVEL
+===================================================== */
+
+#contentWindow.realization #contentText {
+    overflow-y: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+#contentWindow.realization #contentText::-webkit-scrollbar {
+    display: none;
+}
+
+
+/* =====================================================
+   REALIZAÇÕES — CATÁLOGO EM GRADE
+===================================================== */
+
+#contentWindow.realizationCatalog {
+    top: 56%;
+    height: 60dvh;
+    max-height: 60dvh;
+    overflow: hidden;
+}
+
+#contentWindow.realizationCatalog #contentText {
+    display: block;
+    position: relative;
+    box-sizing: border-box;
+
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    max-height: 100%;
+
+    margin: 0;
+    padding: 0 0 20px;
+
+    overflow-x: hidden;
+    overflow-y: hidden;
+
+    scrollbar-width: none;
+}
+
+#contentWindow.realizationCatalog #contentText::-webkit-scrollbar {
+    display: none;
+}
+
+.realizationCatalogGrid {
+    display: grid;
+    align-content: start;
+
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+
+    width: 100%;
+    max-width: 1500px;
+
+    margin: 0 auto;
+    gap: 14px;
+}
+
+.realizationCatalogItem {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    padding: 0;
+    overflow: hidden;
+    border: 0;
+    background: var(--panel-border);
+    color: var(--page-fg);
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.realizationCatalogItem img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+/* ZOOM — APENAS DESKTOP */
+
+@media (min-width: 601px) and (hover: hover) and (pointer: fine) {
+    .realizationCatalogItem:hover img {
+        transform: scale(1.03);
+    }
+}
+
+.realizationCatalogItem:focus-visible {
+    outline: 1px solid var(--page-hover);
+    outline-offset: 3px;
+}
+
+.realizationCatalogEmpty {
+    width: 100%;
+    text-align: center;
+    opacity: 0.7;
+}
+/* =====================================================
+   REALIZAÇÕES — GRADE MOBILE
+===================================================== */
+
+@media (max-width: 600px) {
+
+    #contentWindow.realizationCatalog {
+        top: 56%;
+        height: 60vh;
+        max-height: 60vh;
+    }
+
+    #contentWindow.realizationCatalog #contentText {
+        height: 100%;
+        max-height: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    #contentWindow.realizationCatalog #contentText::-webkit-scrollbar {
+        display: none;
+    }
+
+    .realizationCatalogGrid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) !important;
+        align-content: start;
+        width: 60% !important;
+        max-width: none;
+        margin: 0 auto;
+        gap: 12px;
+    }
+
+    .realizationCatalogItem {
+        width: 100%;
+        aspect-ratio: 1 / 1;
+    }
+
+}
+
+/* =====================================================
+   REALIZAÇÕES — DROPDOWN DE TÍTULOS
+===================================================== */
+
+#realizationsDropdown {
+    display: none;
+}
+
+
+@media (min-width: 601px) {
+
+    #realizationsDropdown {
+        position: absolute;
+        top: calc(100% + 5px);
+        left: 15px;
+
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+
+        width: 250px;
+        max-width: calc(100vw - 70px);
+        max-height: 70vh;
+
+        margin: 0;
+        padding: 0;
+        gap: 4px;
+
+        /* FONTE INDEPENDENTE DO RESTANTE DO SITE */
+        font-size: min(
+            calc(var(--site-font-size) * var(--font-scale)),
+            var(--site-font-size)
+        );
+
+        /* SEM ROLAGEM */
+        overflow: hidden;
+
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+
+        transition:
+            opacity 0.6s ease,
+            visibility 0s linear 0.6s;
+    }
+
+    #realizationsDropdown.open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+
+        transition:
+            opacity 0.6s ease,
+            visibility 0s;
+    }
+
+}
+
+
+.realizationDropdownItem {
+    appearance: none;
+    display: block;
+
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 0;
+
+    border: 0;
+    background: transparent;
+
+    color: var(--page-fg);
+    font-family: inherit;
+    font-size: inherit;
+    font-weight: inherit;
+    line-height: 1.35;
+
+    text-align: left;
+
+    /* NUNCA QUEBRAR O TÍTULO */
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    cursor: pointer;
+
+    transition: color 0.2s ease;
+}
+
+.realizationDropdownItem:hover {
+    color: var(--page-hover);
+}
+
+.realizationDropdownItem[aria-current="true"] {
+    color: var(--page-hover);
+}
+
+.realizationDropdownItem:focus-visible {
+    outline: 1px solid var(--page-hover);
+    outline-offset: 3px;
+}
+
+
+/* =====================================================
+   REALIZAÇÕES — LIMITADOR LATERAL DESKTOP
+===================================================== */
+
+@media (min-width: 601px) {
+
+    body.realizations-dropdown-open #contentWindow.realization {
+
+        /*
+           O dropdown ocupa até 295px a partir
+           da margem esquerda do menu.
+
+           A janela começa depois desse limite.
+        */
+
+        left: calc(
+    240px + (100vw - 240px) / 2
+);
+
+width: min(
+    1000px,
+    calc(100vw - 280px)
+);
+
+        max-width: none;
+
+        transform: translate(-50%, 0);
+
+    }
+
+}
+
+</style>
+</head>
+
+<body class="intro-active">
+
+<div id="pageTransition" aria-hidden="true"></div>
+
+<div id="background">
+    <canvas id="canvas"></canvas>
+</div>
+
+<!-- AVISO DE ORIENTAÇÃO -->
+<div id="orientationWarning">
+    <span id="orientationMessage"></span>
+</div>
+
+<!-- CENA DE ABERTURA -->
+
+<div id="openingScene" aria-hidden="true">
+    <img
+        id="openingLogo"
+        src="https://raw.githubusercontent.com/redesencontros/rdctsite/8cf3ec8ef2db295bfd288276372b4631fe39179f/ativos/logos/rdctpt.png"
+        alt=""
+    >
+</div>
+
+<!-- ANIMAÇÃO DE PALAVRAS -->
+
+<div id="homeAnimation" class="hidden" aria-live="polite">
+    <span id="homeWord"></span>
+</div>
+
+<!-- CABEÇALHO -->
+
+<header id="header">
+    <img
+        id="headerImage"
+        src="https://raw.githubusercontent.com/redesencontros/rdctsite/8cf3ec8ef2db295bfd288276372b4631fe39179f/ativos/logos/rdctpt.png"
+        alt="rdct"
+    >
+</header>
+
+<!-- MENU -->
+
+<nav id="mainMenu">
+
+    <div class="menuItem" data-content="sobre">Sobre</div>
+    <div class="menuItem" data-content="rede">Rede</div>
+
+    <div class="menuItem" id="realizationsToggle">
+        Realizações
+    </div>
+
+</nav>
+
+<!-- JANELA DE CONTEÚDO -->
+
+<div id="contentWindow">
+
+    <div id="networkFixedHeader">NÚCLEO REGULAR</div>
+
+    <!-- INDICADOR DE NAVEGAÇÃO ENTRE MOVIMENTOS -->
+
+<button
+    id="networkStepControl"
+    type="button"
+    aria-label="Ir para Parcerias"
+    aria-controls="contentText"
+    title="Ir para Parcerias"
+>
+    <svg
+        id="networkArrow"
+        viewBox="0 0 42 30"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+    >
+        <polygon
+            id="networkArrowShape"
+            points="12,9 30,9 21,20"
+        />
+    </svg>
+</button>
+
+       <div id="contentText"></div>
+
+</div>
+
+<!-- CONTROLES -->
+
+<div id="siteControls">
+
+    <div class="controlGroup">
+        <button class="siteControl" id="fontDecrease"
+            aria-label="Diminuir fonte" title="Diminuir fonte">A−</button>
+
+        <button class="siteControl" id="fontIncrease"
+            aria-label="Aumentar fonte" title="Aumentar fonte">A+</button>
+    </div>
+
+    <div class="controlDivider"></div>
+
+    <div class="controlGroup">
+        <button class="siteControl" id="themeToggle"
+            aria-label="Inverter cores" title="Inverter cores">◐</button>
+    </div>
+
+    <div class="controlDivider"></div>
+
+    <div class="controlGroup">
+        <button class="siteControl active" data-language="pt"
+            aria-label="Português">PT</button>
+
+        <button class="siteControl" data-language="en"
+            aria-label="English">EN</button>
+
+        <button class="siteControl" data-language="es"
+            aria-label="Español">ES</button>
+    </div>
+
+</div>
+
+<!-- EMAIL -->
+
+<div id="emailContact">
+    <a href="mailto:contato.rdct@gmail.com">
+        contato.rdct@gmail.com
+    </a>
+</div>
+
+<script>
+/* =====================================================
+   BLOQUEIO DO MENU DE CONTEXTO
+===================================================== */
+
+document.addEventListener("contextmenu", function(event) {
+    event.preventDefault();
+});
+/* =====================================================
+   CONFIGURAÇÕES GERAIS
+===================================================== */
+
+const LOGO_LIGHT =
+    "https://raw.githubusercontent.com/redesencontros/rdctsite/8cf3ec8ef2db295bfd288276372b4631fe39179f/ativos/logos/rdctpt.png";
+
+const LOGO_DARK =
+    "https://raw.githubusercontent.com/redesencontros/rdctsite/8cf3ec8ef2db295bfd288276372b4631fe39179f/ativos/logos/rdctbr.png";
+
+
+/* =====================================================
+   IDIOMA E PREFERÊNCIAS
+===================================================== */
+
+let currentLanguage =
+    localStorage.getItem("rdct-language") || "pt";
+
+let isDarkMode =
+    localStorage.getItem("rdct-dark-mode") === "true";
+
+
+/* =====================================================
+   PALAVRAS DA HOME — PT / EN / ES
+===================================================== */
+
+const homeWords = {
+
+    pt: [
+        "ARTE",
+        "CULTURA",
+        "EDUCAÇÃO",
+        "COMUNIDADE",
+        "TERRITÓRIO",
+        "CRIAÇÃO",
+        "PESQUISA",
+        "EXPERIMENTAÇÃO",
+        "DIÁLOGO",
+        "MULTIPLICIDADE",
+        "COOPERAÇÃO",
+        "MEMÓRIA"
+    ],
+
+    en: [
+        "ART",
+        "CULTURE",
+        "EDUCATION",
+        "COMMUNITY",
+        "TERRITORY",
+        "CREATION",
+        "RESEARCH",
+        "EXPERIMENTATION",
+        "DIALOGUE",
+        "MULTIPLICITY",
+        "COOPERATION",
+        "MEMORY"
+    ],
+
+    es: [
+        "ARTE",
+        "CULTURA",
+        "EDUCACIÓN",
+        "COMUNIDAD",
+        "TERRITORIO",
+        "CREACIÓN",
+        "INVESTIGACIÓN",
+        "EXPERIMENTACIÓN",
+        "DIÁLOGO",
+        "MULTIPLICIDAD",
+        "COOPERACIÓN",
+        "MEMORIA"
+    ]
+
+};
+function getHomeWords() {
+    return homeWords[currentLanguage] || homeWords.pt;
+}
+
+/* =====================================================
+   CENA DE ABERTURA
+===================================================== */
+
+const openingScene =
+    document.getElementById("openingScene");
+
+const openingLogo =
+    document.getElementById("openingLogo");
+
+const OPENING_DELAY = 1000;
+const OPENING_TOTAL_DURATION = 3200;
+
+let openingStarted = false;
+
+
+function runOpeningScene() {
+
+    if (openingStarted) return;
+
+    openingStarted = true;
+
+    /* skipIntro=1: entra direto na home, sem a animação da logomarca */
+    const skipIntro =
+        new URLSearchParams(window.location.search).get("skipIntro") === "1";
+
+    if (skipIntro) {
+        openingScene.classList.remove("playing");
+        openingScene.style.display = "none";
+        document.body.classList.remove("intro-active");
+        startBoids();
+        startHomeAnimation();
+        return;
+    }
+
+    openingLogo.src =
+        isDarkMode ? LOGO_DARK : LOGO_LIGHT;
+
+    setTimeout(() => {
+
+        openingScene.classList.remove("playing");
+
+        void openingLogo.offsetWidth;
+
+        openingScene.classList.add("playing");
+
+    }, OPENING_DELAY);
+
+}
+
+
+openingLogo.addEventListener("animationend", event => {
+
+    if (event.animationName !== "openingSequence") return;
+
+    openingScene.classList.remove("playing");
+
+    openingScene.style.display = "none";
+
+    document.body.classList.remove("intro-active");
+
+    /* Inicia os boids somente após a abertura */
+    startBoids();
+
+    startHomeAnimation();
+
+});
+
+
+/* =====================================================
+   HOME — SORTEIO MISTO DE PALAVRAS E IMAGENS
+===================================================== */
+
+const homeAnimation =
+    document.getElementById("homeAnimation");
+
+const homeWord =
+    document.getElementById("homeWord");
+
+const HOME_INITIAL_DELAY = 2000;
+const HOME_FADE_DURATION = 600;
+const HOME_VISIBLE_DURATION = 2000;
+
+const HOME_IMAGES_MANIFEST =
+    "ativos/imagens/sorteio/manifest.json";
+
+let homeTimeout = null;
+let homeExitTimeout = null;
+let homeExitCallbacks = [];
+
+let homeDeck = [];
+let lastHomeItemKey = null;
+let currentHomeItem = null;
+let homeAnimationActive = false;
+
+
+/* CARREGA AUTOMATICAMENTE A LISTA DE IMAGENS */
+
+const homeImagesReady = fetch(HOME_IMAGES_MANIFEST)
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Manifesto de imagens não encontrado.");
+        }
+
+        return response.json();
+    })
+    .then(data => {
+        if (!Array.isArray(data.images)) {
+            return [];
+        }
+
+        return data.images
+            .filter(path => typeof path === "string")
+            .map(path => ({
+                type: "image",
+                src: path,
+                key: "image:" + path
+            }));
+    })
+    .catch(error => {
+        console.warn(
+            "Não foi possível carregar as imagens da home:",
+            error
+        );
+
+        return [];
+    });
+
+
+/* CRIA A LISTA COMPLETA DE ITENS */
+
+async function getHomeItems() {
+
+    const images = await homeImagesReady;
+
+    const words = homeWords.pt.map((word, index) => ({
+        type: "word",
+        index,
+        key: "word:" + index
+    }));
+
+    return [...words, ...images];
+}
+
+
+/* EMBARALHA O BARALHO */
+
+function shuffleHomeDeck(items) {
+
+    const deck = [...items];
+
+    for (let i = deck.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+
+    }
+
+    /* Evita repetir o último item do ciclo anterior */
+
+    if (
+        deck.length > 1 &&
+        deck[0].key === lastHomeItemKey
+    ) {
+
+        const swapIndex =
+            1 + Math.floor(Math.random() * (deck.length - 1));
+
+        [deck[0], deck[swapIndex]] =
+        [deck[swapIndex], deck[0]];
+
+    }
+
+    return deck;
+}
+
+
+/* CRIA UM NOVO CICLO */
+
+async function createHomeDeck() {
+
+    const items = await getHomeItems();
+
+    homeDeck = shuffleHomeDeck(items);
+
+}
+
+
+/* EXIBE UMA PALAVRA OU IMAGEM */
+
+function renderHomeItem(item) {
+
+    if (!item) return;
+
+    currentHomeItem = item;
+
+    homeWord.replaceChildren();
+
+    if (item.type === "word") {
+
+        const words = getHomeWords();
+
+        homeWord.textContent =
+            words[item.index] || words[0];
+
+        return;
+    }
+
+    if (item.type === "image") {
+
+        const image = document.createElement("img");
+
+        image.src = item.src;
+        image.alt = "";
+        image.draggable = false;
+
+        homeWord.appendChild(image);
+
+    }
+
+}
+
+
+/* ATUALIZA A PALAVRA QUANDO O IDIOMA MUDA */
+
+function updateCurrentHomeItemLanguage() {
+
+    if (
+        currentHomeItem &&
+        currentHomeItem.type === "word"
+    ) {
+        renderHomeItem(currentHomeItem);
+    }
+
+}
+
+
+/* SORTEIA O PRÓXIMO ITEM */
+
+async function showRandomHomeWord() {
+
+    if (homeDeck.length === 0) {
+        await createHomeDeck();
+    }
+
+    if (homeDeck.length === 0) return;
+
+    const item = homeDeck.shift();
+
+    lastHomeItemKey = item.key;
+
+    renderHomeItem(item);
+
+}
+
+
+/* CICLO DE EXIBIÇÃO */
+
+async function runHomeWordCycle() {
+
+    if (!homeAnimationActive) return;
+
+    await homeImagesReady;
+
+    if (!homeAnimationActive) return;
+
+    await showRandomHomeWord();
+
+    if (!homeAnimationActive) return;
+
+    homeAnimation.classList.remove("hidden");
+
+    requestAnimationFrame(() => {
+
+        if (!homeAnimationActive) return;
+
+        requestAnimationFrame(() => {
+    homeWord.classList.add("zooming");
+    homeAnimation.classList.add("visible");
+});
+
+    });
+
+    homeTimeout = setTimeout(() => {
+
+        if (!homeAnimationActive) return;
+
+        homeAnimation.classList.remove("visible");
+
+        homeTimeout = setTimeout(() => {
+
+    homeWord.classList.remove("zooming");
+
+    if (!homeAnimationActive) return;
+
+    runHomeWordCycle();
+
+}, HOME_FADE_DURATION);
+
+    }, HOME_FADE_DURATION + HOME_VISIBLE_DURATION);
+
+}
+
+
+/* INICIA A ANIMAÇÃO */
+
+function startHomeAnimation() {
+
+    stopHomeAnimation();
+
+    if (!getHomeWords().length) return;
+
+    homeAnimationActive = true;
+
+    homeAnimation.classList.remove("visible");
+    homeAnimation.classList.add("hidden");
+
+    homeTimeout = setTimeout(() => {
+
+        if (!homeAnimationActive) return;
+
+        runHomeWordCycle();
+
+    }, HOME_INITIAL_DELAY);
+
+}
+
+
+/* FINALIZA A ANIMAÇÃO COM FADE */
+
+function finishHomeAnimation(callback) {
+
+    if (callback) {
+        homeExitCallbacks.push(callback);
+    }
+
+    if (homeExitTimeout !== null) return;
+
+    const wasVisible =
+        homeAnimation.classList.contains("visible");
+
+    homeAnimationActive = false;
+
+    if (homeTimeout !== null) {
+        clearTimeout(homeTimeout);
+        homeTimeout = null;
+    }
+
+    if (wasVisible) {
+
+        homeAnimation.classList.remove("visible");
+
+        homeExitTimeout = setTimeout(() => {
+
+            homeAnimation.classList.add("hidden");
+
+            homeExitTimeout = null;
+
+            const callbacks = homeExitCallbacks.splice(0);
+            callbacks.forEach(fn => fn());
+
+        }, HOME_FADE_DURATION);
+
+    } else {
+
+        homeAnimation.classList.add("hidden");
+
+        const callbacks = homeExitCallbacks.splice(0);
+        callbacks.forEach(fn => fn());
+
+    }
+
+}
+
+
+/* INTERROMPE A ANIMAÇÃO */
+
+function stopHomeAnimation() {
+
+    homeAnimationActive = false;
+
+    if (homeTimeout !== null) {
+        clearTimeout(homeTimeout);
+        homeTimeout = null;
+    }
+
+    if (homeExitTimeout !== null) {
+        clearTimeout(homeExitTimeout);
+        homeExitTimeout = null;
+    }
+
+    homeExitCallbacks = [];
+
+    homeAnimation.classList.remove("visible");
+    homeAnimation.classList.add("hidden");
+
+}
+
+
+/* =====================================================
+   TEXTO ALTERNATIVO HOME
+===================================================== */
+
+function updateLogoTitle() {
+
+    const logo = document.getElementById("headerImage");
+
+    const titles = {
+        pt: "Início",
+        en: "Home",
+        es: "Inicio"
+    };
+
+    if (logo) {
+        logo.title = titles[currentLanguage] || "Início";
+    }
+}
+
+
+/* =====================================================
+   BOIDS BACKGROUND
+===================================================== */
+
+const canvas = document.getElementById("canvas");
+
+const gl =
+    canvas.getContext("webgl", {
+        alpha: false,
+        antialias: true
+    }) ||
+    canvas.getContext("experimental-webgl");
+
+if (!gl) {
+    throw new Error("WebGL não disponível.");
+}
+
+let width;
+let height;
+let pixelRatio = 1;
+
+
+function resize() {
+
+    pixelRatio = Math.min(
+        window.devicePixelRatio || 1,
+        2
+    );
+
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = Math.round(width * pixelRatio);
+    canvas.height = Math.round(height * pixelRatio);
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+
+const vertexShaderSource = `
+attribute vec2 a_position;
+
+uniform vec2 u_resolution;
+uniform float u_pixelRatio;
+
+void main() {
+
+    vec2 zeroToOne = a_position / u_resolution;
+    vec2 zeroToTwo = zeroToOne * 2.0;
+    vec2 clipSpace = zeroToTwo - 1.0;
+
+    gl_Position = vec4(
+        clipSpace * vec2(1, -1),
+        0,
+        1
+    );
+
+    gl_PointSize = 1.5 * u_pixelRatio;
+
+}`;
+
+const fragmentShaderSource = `
+precision mediump float;
+
+void main() {
+
+    gl_FragColor = vec4(
+        0.5333333,
+        0.5333333,
+        0.5333333,
+        0.3
+    );
+
+}`;
+
+
+function createShader(type, source) {
+
+    const shader = gl.createShader(type);
+
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+        console.error(gl.getShaderInfoLog(shader));
+        throw new Error("Erro ao compilar shader.");
+    }
+
+    return shader;
+}
+
+
+const vertexShader = createShader(
+    gl.VERTEX_SHADER,
+    vertexShaderSource
+);
+
+const fragmentShader = createShader(
+    gl.FRAGMENT_SHADER,
+    fragmentShaderSource
+);
+
+const program = gl.createProgram();
+
+gl.attachShader(program, vertexShader);
+gl.attachShader(program, fragmentShader);
+gl.linkProgram(program);
+
+if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    console.error(gl.getProgramInfoLog(program));
+    throw new Error("Erro ao criar programa WebGL.");
+}
+
+gl.useProgram(program);
+
+gl.enable(gl.BLEND);
+
+gl.blendFunc(
+    gl.SRC_ALPHA,
+    gl.ONE_MINUS_SRC_ALPHA
+);
+
+const positionLocation =
+    gl.getAttribLocation(program, "a_position");
+
+const resolutionLocation =
+    gl.getUniformLocation(program, "u_resolution");
+
+const pixelRatioLocation =
+    gl.getUniformLocation(program, "u_pixelRatio");
+
+const positionBuffer = gl.createBuffer();
+
+gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+gl.enableVertexAttribArray(positionLocation);
+
+gl.vertexAttribPointer(
+    positionLocation,
+    2,
+    gl.FLOAT,
+    false,
+    0,
+    0
+);
+
+
+/* BOIDS CONFIGURATION */
+
+const isMobile = window.innerWidth < 768;
+const BOID_COUNT = isMobile ? 1500 : 4000;
+
+const boids = [];
+
+let frame = 0;
+
+const perception = 22;
+const cellSize = perception;
+
+let grid = {};
+
+
+function buildGrid() {
+
+    grid = {};
+
+    for (let i = 0; i < boids.length; i++) {
+
+        const b = boids[i];
+
+        const cx = Math.floor(b.x / cellSize);
+        const cy = Math.floor(b.y / cellSize);
+
+        const key = cx + "," + cy;
+
+        if (!grid[key]) grid[key] = [];
+
+        grid[key].push(b);
+    }
+}
+
+
+function getNearbyBoids(boid) {
+
+    const cx = Math.floor(boid.x / cellSize);
+    const cy = Math.floor(boid.y / cellSize);
+
+    let neighbors = [];
+
+    for (let x = -1; x <= 1; x++) {
+        for (let y = -1; y <= 1; y++) {
+
+            const key = (cx + x) + "," + (cy + y);
+
+            if (grid[key]) {
+                neighbors = neighbors.concat(grid[key]);
+            }
+        }
+    }
+
+    return neighbors;
+}
+
+
+/* GLOBAL FLOW */
+
+let flowTime = 0;
+const flowScale = 0.003;
+let wavePhase = 0;
+
+const entrySide = Math.floor(Math.random() * 4);
+
+
+/* BOID CLASS */
+
+class Boid {
+
+    constructor() {
+
+        const clusterRadius = 150;
+        const angle = Math.random() * Math.PI * 2;
+        const r = Math.random() * clusterRadius;
+        const far = 300;
+
+        if (entrySide === 0) {
+
+            this.x = -far + Math.cos(angle) * r;
+            this.y = height / 2 + Math.sin(angle) * r;
+
+            this.vx = 3.5;
+            this.vy = (Math.random() - 0.5) * 0.4;
+        }
+
+        if (entrySide === 1) {
+
+            this.x = width + far + Math.cos(angle) * r;
+            this.y = height / 2 + Math.sin(angle) * r;
+
+            this.vx = -3.5;
+            this.vy = (Math.random() - 0.5) * 0.4;
+        }
+
+        if (entrySide === 2) {
+
+            this.x = width / 2 + Math.cos(angle) * r;
+            this.y = -far + Math.sin(angle) * r;
+
+            this.vx = (Math.random() - 0.5) * 0.4;
+            this.vy = 3.5;
+        }
+
+        if (entrySide === 3) {
+
+            this.x = width / 2 + Math.cos(angle) * r;
+            this.y = height + far + Math.sin(angle) * r;
+
+            this.vx = (Math.random() - 0.5) * 0.4;
+            this.vy = -3.5;
+        }
+    }
+
+
+    update() {
+
+        let alignX = 0;
+        let alignY = 0;
+
+        let cohesionX = 0;
+        let cohesionY = 0;
+
+        let separationX = 0;
+        let separationY = 0;
+
+        let count = 0;
+
+        const perceptionSq = perception * perception;
+        const neighbors = getNearbyBoids(this);
+
+        for (let other of neighbors) {
+
+            if (other === this) continue;
+
+            const dx = other.x - this.x;
+            const dy = other.y - this.y;
+
+            const distSq = dx * dx + dy * dy;
+
+            if (distSq < perceptionSq) {
+
+                alignX += other.vx;
+                alignY += other.vy;
+
+                cohesionX += other.x;
+                cohesionY += other.y;
+
+                if (distSq < 60) {
+                    separationX -= dx;
+                    separationY -= dy;
+                }
+
+                count++;
+            }
+        }
+
+        if (count > 0) {
+
+            alignX /= count;
+            alignY /= count;
+
+            cohesionX /= count;
+            cohesionY /= count;
+
+            this.vx += (alignX - this.vx) * 0.05;
+            this.vy += (alignY - this.vy) * 0.05;
+
+            this.vx += (cohesionX - this.x) * 0.001;
+            this.vy += (cohesionY - this.y) * 0.001;
+
+            this.vx += separationX * 0.02;
+            this.vy += separationY * 0.02;
+        }
+
+        const globalPull = 0.0001;
+
+        const driftX =
+            width / 2 +
+            Math.sin(flowTime * 0.2) * width * 0.35;
+
+        const driftY =
+            height / 2 +
+            Math.cos(flowTime * 0.15) * height * 0.35;
+
+        this.vx += (driftX - this.x) * globalPull;
+        this.vy += (driftY - this.y) * globalPull;
+
+        this.vy += (height / 2 - this.y) * 0.00001;
+
+        this.vx += Math.sin(wavePhase + this.x * 0.01) * 0.05;
+        this.vy += Math.cos(wavePhase + this.y * 0.01) * 0.05;
+
+        const nx = this.x * flowScale;
+        const ny = this.y * flowScale;
+
+        const fx = Math.sin(nx + flowTime);
+        const fy = Math.cos(ny + flowTime * 0.8);
+
+        this.vx += fx * 0.05;
+        this.vy += fy * 0.05;
+
+        this.vx += Math.sin(flowTime * 0.2) * 0.01;
+
+        this.vx += (Math.random() - 0.5) * 0.03;
+        this.vy += (Math.random() - 0.5) * 0.03;
+
+        const margin = 120;
+        const push = 0.002;
+
+        if (this.x < margin) this.vx += push;
+        if (this.x > width - margin) this.vx -= push;
+        if (this.y < margin) this.vy += push;
+        if (this.y > height - margin) this.vy -= push;
+
+        const speedSq =
+            this.vx * this.vx +
+            this.vy * this.vy;
+
+        const maxSpeed = 3.5;
+
+        if (speedSq > maxSpeed * maxSpeed) {
+
+            const scale = maxSpeed / Math.sqrt(speedSq);
+
+            this.vx *= scale;
+            this.vy *= scale;
+        }
+
+        this.x += this.vx;
+        this.y += this.vy;
+    }
+}
+
+
+/* INITIALIZE BOIDS */
+
+const positions = new Float32Array(BOID_COUNT * 2);
+
+let boidsStarted = false;
+
+function startBoids() {
+
+    /* Impede inicializações duplicadas */
+    if (boidsStarted) return;
+
+    boidsStarted = true;
+
+    /* Cria os boids somente agora */
+    for (let i = 0; i < BOID_COUNT; i++) {
+        boids.push(new Boid());
+    }
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+
+    gl.bufferData(
+        gl.ARRAY_BUFFER,
+        positions.byteLength,
+        gl.DYNAMIC_DRAW
+    );
+
+    /* Inicia a animação */
+    animate();
+
+}
+
+
+/* ANIMATION LOOP */
+
+function animate() {
+
+    frame++;
+
+    flowTime += 0.004;
+    wavePhase += 0.015;
+
+    buildGrid();
+
+    for (let i = 0; i < boids.length; i++) {
+
+        if (i % 10 === frame % 10) {
+            boids[i].update();
+        }
+
+        positions[i * 2] = boids[i].x;
+        positions[i * 2 + 1] = boids[i].y;
+    }
+
+    const dark =
+        document.body.classList.contains("dark-mode");
+
+    const backgroundColor =
+        dark ? 26 / 255 : 245 / 255;
+
+    gl.clearColor(
+        backgroundColor,
+        backgroundColor,
+        backgroundColor,
+        1
+    );
+
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    gl.uniform2f(
+        resolutionLocation,
+        width,
+        height
+    );
+
+    gl.uniform1f(
+        pixelRatioLocation,
+        pixelRatio
+    );
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+
+    gl.bufferSubData(
+        gl.ARRAY_BUFFER,
+        0,
+        positions
+    );
+
+    gl.drawArrays(
+        gl.POINTS,
+        0,
+        BOID_COUNT
+    );
+
+    requestAnimationFrame(animate);
+}
+
+
+/* =====================================================
+   CONTENT ELEMENTS
+===================================================== */
+
+const contentWindow =
+    document.getElementById("contentWindow");
+
+const contentText =
+    document.getElementById("contentText");
+
+/* =====================================================
+   BERNARDO STUMPF — FADE DE SAÍDA DO SITE (600 ms)
+===================================================== */
+
+const pageTransition = document.getElementById("pageTransition");
+let bernardoNavigationStarted = false;
+
+function navigateToBernardoWithFade(destination) {
+    if (bernardoNavigationStarted) return;
+    bernardoNavigationStarted = true;
+
+    /* Mantém a página atual intacta; o overlay faz o fade de saída. */
+    let navigationFinished = false;
+    const finishNavigation = () => {
+        if (navigationFinished) return;
+        navigationFinished = true;
+        window.location.href = destination;
+    };
+
+    pageTransition.addEventListener("transitionend", event => {
+        if (event.target !== pageTransition || event.propertyName !== "opacity") return;
+        finishNavigation();
+    }, { once: true });
+
+    pageTransition.classList.add("active");
+
+    /* Fallback para navegadores que não disparem transitionend. */
+    window.setTimeout(() => {
+        if (bernardoNavigationStarted) finishNavigation();
+    }, 800);
+}
+
+document.addEventListener("click", event => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const person = target.closest("#networkContent .networkPerson");
+    const anchor = target.closest("a[href]");
+
+    let destination = "https://rdct.me/bernardostumpf/";
+    let isBernardo = false;
+
+    if (anchor) {
+        try {
+            const url = new URL(anchor.href, window.location.href);
+            if (/\/bernardostumpf\/?$/i.test(url.pathname)) {
+                isBernardo = true;
+                destination = url.href;
+            }
+        } catch (_) {}
+    }
+
+    if (!isBernardo && person) {
+        const label = (person.textContent || "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .toLocaleLowerCase("pt-BR");
+
+        if (label.includes("bernardo stumpf")) {
+            isBernardo = true;
+            if (anchor) destination = anchor.href;
+        }
+    }
+
+    if (!isBernardo) return;
+
+    /* Bloqueia a navegação padrão e inicia o fade de saída de 600 ms. */
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    navigateToBernardoWithFade(destination);
+}, true);
+
+const headerImage =
+    document.getElementById("headerImage");
+
+let contentRequestId = 0;
+let contentTransitionId = 0;
+
+let contentCloseTimeout = null;
+let contentCloseCallbacks = [];
+
+
+/* MENU ELEMENTS */
+
+const menuItems =
+    document.querySelectorAll(".menuItem[data-content]");
+
+const realizationsToggle =
+    document.getElementById("realizationsToggle");
+
+
+let realizationCatalog = [];
+let realizationCatalogPromise = null;
+let activeRealizationSlug = "";
+
+
+/* =====================================================
+   TRANSLATIONS
+===================================================== */
+
+const translations = {
+
+    pt: {
+        sobre: "Sobre",
+        rede: "Rede",
+        realizacoes: "Realizações",
+        realization: "Realização",
+        error: "Não foi possível carregar o conteúdo.",
+        back: "Voltar",
+        orientation: "RETORNE À ORIENTAÇÃO VERTICAL",
+        credit: "Crédito",
+        source: "Fonte",
+        embeddedContent: "Conteúdo incorporado",
+        embedError: "Não foi possível carregar esta incorporação. Verifique o endereço e as permissões de exibição.",
+        emptyRealization: "Esta realização ainda não possui materiais publicados.",
+        previousImage: "Imagem anterior",
+        nextImage: "Próxima imagem"
+    },
+
+    en: {
+        sobre: "About",
+        rede: "Collective",
+        realizacoes: "Works",
+        realization: "Work",
+        error: "Could not load the content.",
+        back: "Back",
+        orientation: "RETURN TO PORTRAIT ORIENTATION",
+        credit: "Credit",
+        source: "Source",
+        embeddedContent: "Embedded content",
+        embedError: "This embed could not be loaded. Check the address and its display permissions.",
+        emptyRealization: "This work has no published materials yet.",
+        previousImage: "Previous image",
+        nextImage: "Next image"
+    },
+
+    es: {
+        sobre: "Acerca de",
+        rede: "Red",
+        realizacoes: "Proyectos",
+        realization: "Proyecto",
+        error: "No fue possível carregar o conteúdo.",
+        back: "Volver",
+        orientation: "VUELVA A LA ORIENTACIÓN VERTICAL",
+        credit: "Crédito",
+        source: "Fuente",
+        embeddedContent: "Contenido incorporado",
+        embedError: "No se pudo cargar esta inserción. Compruebe la dirección y los permisos de visualización.",
+        emptyRealization: "Este proyecto todavía no tiene materiales publicados.",
+        previousImage: "Imagen anterior",
+        nextImage: "Siguiente imagen"
+    }
+
+};
+
+
+/* =====================================================
+   CONTENT PATHS
+===================================================== */
+
+function getContentPath(section) {
+
+    const paths = {
+
+        pt: {
+            sobre: "ativos/textos/sobre.txt",
+            rede: "ativos/rede/rede.html"
+        },
+
+        en: {
+            sobre: "ativos/textos/about.txt",
+            rede: "ativos/rede/rede.html"
+        },
+
+        es: {
+            sobre: "ativos/textos/acercade.txt",
+            rede: "ativos/rede/rede.html"
+        }
+
+    };
+
+    return paths[currentLanguage][section];
+}
+
+
+/* =====================================================
+   ACCESSIBILITY AND LANGUAGE CONTROLS
+===================================================== */
+
+const fontDecrease =
+    document.getElementById("fontDecrease");
+
+const fontIncrease =
+    document.getElementById("fontIncrease");
+
+const themeToggle =
+    document.getElementById("themeToggle");
+
+let savedFontScale =
+    Number(localStorage.getItem("rdct-font-scale"));
+
+let fontScale =
+    Number.isFinite(savedFontScale) &&
+    savedFontScale >= 0.8 &&
+    savedFontScale <= 1.5
+        ? savedFontScale
+        : 1;
+
+
+/* =====================================================
+   FONT SIZE
+===================================================== */
+
+function updateFontSize() {
+
+    fontScale = Math.max(
+        0.8,
+        Math.min(1.5, fontScale)
+    );
+
+    fontScale = Math.round(fontScale * 10) / 10;
+
+    document.documentElement.style.setProperty(
+        "--font-scale",
+        String(fontScale)
+    );
+
+    localStorage.setItem(
+        "rdct-font-scale",
+        String(fontScale)
+    );
+
+    /* A alteração da fonte pode mudar a altura do cabeçalho fixo
+       e, consequentemente, a altura disponível para cada movimento. */
+    if (typeof isNetworkActive === "function" && isNetworkActive()) {
+        requestAnimationFrame(() => {
+            resizeNetworkStops();
+        });
+    }
+    if (
+    contentWindow.dataset.section === "sobre" &&
+    contentWindow.classList.contains("open") &&
+    !contentWindow.classList.contains("loading")
+) {
+    requestAnimationFrame(() => {
+        requestAnimationFrame(fitAboutContent);
+    });
+}
+    if (
+    contentWindow.dataset.section === "sobre" &&
+    contentWindow.classList.contains("open") &&
+    !contentWindow.classList.contains("loading")
+) {
+    requestAnimationFrame(() => {
+        requestAnimationFrame(fitPlainTextToHeight);
+    });
+}
+
+}
+
+fontDecrease.addEventListener("click", () => {
+
+    fontScale = Math.round((fontScale - 0.1) * 10) / 10;
+    updateFontSize();
+
+});
+
+fontIncrease.addEventListener("click", () => {
+
+    fontScale = Math.round((fontScale + 0.1) * 10) / 10;
+    updateFontSize();
+});
+
+
+/* =====================================================
+   COLOR THEME + LOGO
+===================================================== */
+
+function updateTheme() {
+
+    document.body.classList.toggle(
+        "dark-mode",
+        isDarkMode
+    );
+
+    themeToggle.classList.toggle(
+        "active",
+        isDarkMode
+    );
+
+    themeToggle.textContent =
+        isDarkMode ? "◑" : "◐";
+
+    const logoSource =
+        isDarkMode ? LOGO_DARK : LOGO_LIGHT;
+
+    headerImage.src = logoSource;
+    openingLogo.src = logoSource;
+
+    localStorage.setItem(
+        "rdct-dark-mode",
+        String(isDarkMode)
+    );
+
+}
+
+themeToggle.addEventListener("click", () => {
+
+    isDarkMode = !isDarkMode;
+    updateTheme();
+
+});
+
+
+/* =====================================================
+   LANGUAGE INTERFACE
+===================================================== */
+
+function updateLanguageInterface() {
+
+    const t = translations[currentLanguage];
+    document.getElementById("orientationMessage").textContent =
+        t.orientation;
+    document.documentElement.lang =
+        currentLanguage === "pt" ? "pt-BR" : currentLanguage;
+
+    document.querySelector(
+        '[data-content="sobre"]'
+    ).textContent = t.sobre;
+
+    document.querySelector(
+        '[data-content="rede"]'
+    ).textContent = t.rede;
+
+    realizationsToggle.textContent = t.realizacoes;
+
+    renderRealizationMenu();
+
+    document.querySelectorAll(
+        "[data-language]"
+    ).forEach(button => {
+
+        button.classList.toggle(
+            "active",
+            button.dataset.language === currentLanguage
+        );
+
+    });
+
+}
+
+
+/* =====================================================
+   REDE — NAVEGAÇÃO POR MOVIMENTOS
+===================================================== */
+
+let networkStops = [];
+let networkCurrentIndex = 0;
+let networkStepHeight = 0;
+let networkAnimating = false;
+let networkTransitionTimer = null;
+let networkTouchStartY = null;
+
+const networkViewport =
+    document.getElementById("contentText");
+
+const networkHeader =
+    document.getElementById("networkFixedHeader");
+
+const networkStepControl =
+    document.getElementById("networkStepControl");
+
+    /* =====================================================
+   REDE — ANIMAÇÃO DE TRANSFORMAÇÃO DA SETA
+===================================================== */
+
+const networkArrowShape =
+    document.getElementById("networkArrowShape");
+
+const ARROW_ANIMATION_DURATION = 450;
+const ARROW_POINT_COUNT = 48;
+
+let networkArrowFrame = null;
+
+
+/* ÁREA DE UM POLÍGONO */
+
+function getPolygonArea(points) {
+
+    let area = 0;
+
+    for (let i = 0; i < points.length; i++) {
+
+        const next = (i + 1) % points.length;
+
+        area +=
+            points[i].x * points[next].y -
+            points[next].x * points[i].y;
+
+    }
+
+    return Math.abs(area) / 2;
+}
+
+
+/* CENTRO DE UM POLÍGONO */
+
+function getPolygonCenter(points) {
+
+    let x = 0;
+    let y = 0;
+
+    points.forEach(point => {
+        x += point.x;
+        y += point.y;
+    });
+
+    return {
+        x: x / points.length,
+        y: y / points.length
+    };
+}
+
+
+/* GERA PONTOS UNIFORMEMENTE DISTRIBUÍDOS
+   AO REDOR DO CENTRO DE UMA FORMA */
+
+function getRadialPolygon(vertices, count) {
+
+    const center = getPolygonCenter(vertices);
+    const points = [];
+
+    for (let i = 0; i < count; i++) {
+
+        const angle =
+            (Math.PI * 2 * i) / count;
+
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+
+        let nearestDistance = Infinity;
+
+        for (let j = 0; j < vertices.length; j++) {
+
+            const a = vertices[j];
+            const b = vertices[(j + 1) % vertices.length];
+
+            const ax = a.x - center.x;
+            const ay = a.y - center.y;
+
+            const ex = b.x - a.x;
+            const ey = b.y - a.y;
+
+            const denominator =
+                dx * ey - dy * ex;
+
+            if (Math.abs(denominator) < 0.000001) {
+                continue;
+            }
+
+            const distance =
+                (ax * ey - ay * ex) / denominator;
+
+            const edgePosition =
+                (ax * dy - ay * dx) / denominator;
+
+            if (
+                distance >= 0 &&
+                edgePosition >= -0.000001 &&
+                edgePosition <= 1.000001
+            ) {
+                nearestDistance = Math.min(
+                    nearestDistance,
+                    distance
+                );
+            }
+
+        }
+
+        points.push({
+            x: center.x + dx * nearestDistance,
+            y: center.y + dy * nearestDistance
+        });
+
+    }
+
+    return points;
+}
+
+
+/* CÍRCULO COM A MESMA ÁREA DO TRIÂNGULO */
+
+function createEqualAreaCircle(count, area) {
+
+    const center = { x: 21, y: 14.5 };
+
+    const radius = Math.sqrt(area / Math.PI);
+
+    const points = [];
+
+    for (let i = 0; i < count; i++) {
+
+        const angle =
+            (Math.PI * 2 * i) / count;
+
+        points.push({
+            x: center.x + Math.cos(angle) * radius,
+            y: center.y + Math.sin(angle) * radius
+        });
+
+    }
+
+    return points;
+}
+
+
+/* FORMAS INICIAIS */
+
+const arrowDown = getRadialPolygon([
+    { x: 12, y: 9 },
+    { x: 30, y: 9 },
+    { x: 21, y: 20 }
+], ARROW_POINT_COUNT);
+
+const arrowUp = getRadialPolygon([
+    { x: 12, y: 20 },
+    { x: 30, y: 20 },
+    { x: 21, y: 9 }
+], ARROW_POINT_COUNT);
+
+const arrowArea = getPolygonArea([
+    { x: 12, y: 9 },
+    { x: 30, y: 9 },
+    { x: 21, y: 20 }
+]);
+
+const arrowCircle =
+    createEqualAreaCircle(
+        ARROW_POINT_COUNT,
+        arrowArea
+    );
+
+
+/* EASING SUAVE */
+
+function arrowEase(value) {
+
+    return value < 0.5
+        ? 4 * value * value * value
+        : 1 - Math.pow(-2 * value + 2, 3) / 2;
+
+}
+
+
+/* INTERPOLAÇÃO ENTRE DUAS FORMAS */
+
+function interpolateArrow(from, to, progress) {
+
+    const points = from.map((point, index) => {
+
+        return {
+            x: point.x + (to[index].x - point.x) * progress,
+            y: point.y + (to[index].y - point.y) * progress
+        };
+
+    });
+
+    /* Normaliza a área para que a forma não aumente
+       nem diminua durante a transformação. */
+
+    const currentArea = getPolygonArea(points);
+
+    if (currentArea > 0) {
+
+        const scale = Math.sqrt(
+            arrowArea / currentArea
+        );
+
+        const center = getPolygonCenter(points);
+
+        points.forEach(point => {
+
+            point.x =
+                center.x + (point.x - center.x) * scale;
+
+            point.y =
+                center.y + (point.y - center.y) * scale;
+
+        });
+
+    }
+
+    return points;
+}
+
+
+/* DESENHA A FORMA */
+
+function renderArrow(points) {
+
+    networkArrowShape.setAttribute(
+        "points",
+        points.map(point =>
+            `${point.x.toFixed(3)},${point.y.toFixed(3)}`
+        ).join(" ")
+    );
+
+}
+
+
+/* ANIMAÇÃO TRIÂNGULO → CÍRCULO → TRIÂNGULO */
+
+function animateNetworkArrow(toPartnerships) {
+
+    if (networkArrowFrame !== null) {
+        cancelAnimationFrame(networkArrowFrame);
+        networkArrowFrame = null;
+    }
+
+    const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const from = toPartnerships ? arrowDown : arrowUp;
+    const to = toPartnerships ? arrowUp : arrowDown;
+
+    if (reducedMotion) {
+        renderArrow(to);
+        return;
+    }
+
+    const startTime = performance.now();
+
+    function animate(now) {
+
+        const elapsed = now - startTime;
+
+        const progress = Math.min(
+            elapsed / ARROW_ANIMATION_DURATION,
+            1
+        );
+
+        const eased = arrowEase(progress);
+
+        let points;
+
+        if (eased < 0.5) {
+
+            points = interpolateArrow(
+                from,
+                arrowCircle,
+                eased * 2
+            );
+
+        } else {
+
+            points = interpolateArrow(
+                arrowCircle,
+                to,
+                (eased - 0.5) * 2
+            );
+
+        }
+
+        renderArrow(points);
+
+        if (progress < 1) {
+
+            networkArrowFrame =
+                requestAnimationFrame(animate);
+
+        } else {
+
+            renderArrow(to);
+            networkArrowFrame = null;
+
+        }
+
+    }
+
+    networkArrowFrame =
+        requestAnimationFrame(animate);
+
+}
+
+
+/* ESTADO INICIAL */
+
+renderArrow(arrowDown);
+
+/* VERIFICA SE A REDE ESTÁ ABERTA */
+
+function isNetworkActive() {
+
+    return (
+        contentWindow.classList.contains("open") &&
+        contentWindow.classList.contains("network") &&
+        !contentWindow.classList.contains("loading")
+    );
+}
+
+
+/* ATUALIZA O TÍTULO */
+
+function updateNetworkHeader() {
+
+    if (!networkHeader) return;
+
+    const currentStop =
+        networkStops[networkCurrentIndex];
+
+    const isPartnerships =
+        currentStop &&
+        (
+            currentStop.classList.contains("networkPartnerships") ||
+            currentStop.querySelector(".networkPartners")
+        );
+
+    const titles = {
+        pt: {
+            partnerships: "PARCERIAS",
+            regular: "NÚCLEO REGULAR"
+        },
+        en: {
+            partnerships: "COLLABORATIVE NETWORK",
+            regular: "CORE TEAM"
+        },
+        es: {
+            partnerships: "ARTICULACIONES",
+            regular: "NÚCLEO BASE"
+        }
+    };
+
+    const language = titles[currentLanguage] || titles.pt;
+
+    networkHeader.textContent = isPartnerships
+        ? language.partnerships
+        : language.regular;
+}
+
+
+/* ATUALIZA O INDICADOR TRIANGULAR */
+
+function updateNetworkProgress() {
+
+    if (!networkStepControl) return;
+
+    const hasMultipleStops =
+        networkStops.length > 1;
+
+    networkStepControl.hidden = !hasMultipleStops;
+
+    const isPartnerships =
+        networkCurrentIndex === 1;
+
+    networkStepControl.classList.toggle(
+        "partnerships",
+        isPartnerships
+    );
+
+    if (isPartnerships) {
+
+        networkStepControl.setAttribute(
+            "aria-label",
+            "Voltar para Núcleo regular"
+        );
+
+        networkStepControl.title =
+            "Voltar para Núcleo regular";
+
+    } else {
+
+        networkStepControl.setAttribute(
+            "aria-label",
+            "Ir para Parcerias"
+        );
+
+        networkStepControl.title =
+            "Ir para Parcerias";
+
+    }
+
+}
+
+
+/* APLICA A POSIÇÃO DO MOVIMENTO */
+
+function applyNetworkPosition(animate = true) {
+
+    const networkContent =
+        networkViewport.querySelector("#networkContent");
+
+    if (!networkContent || !networkStepHeight) return;
+
+    networkContent.style.transition = animate
+        ? ""
+        : "none";
+
+    networkContent.style.transform =
+        `translate3d(0, ${-networkCurrentIndex * networkStepHeight}px, 0)`;
+
+    if (!animate) {
+
+        networkContent.offsetHeight;
+        networkContent.style.transition = "";
+
+    }
+
+    updateNetworkHeader();
+    updateNetworkProgress();
+}
+
+
+/* CALCULA A ALTURA REAL DA JANELA */
+
+function fitNetworkPartnerships() {
+
+    const partners =
+        networkViewport.querySelector(".networkPartners");
+
+    if (!partners) return;
+
+    const links = Array.from(partners.querySelectorAll("a"));
+
+    if (!links.length) return;
+
+    /* Começa sempre pela escala natural, para que o ajuste não
+       vá diminuindo progressivamente a cada redimensionamento. */
+    partners.style.fontSize = "1em";
+    partners.style.gap = "7px";
+
+    const availableHeight = partners.clientHeight;
+
+    if (!availableHeight) return;
+
+    const fits = () =>
+        partners.scrollHeight <= availableHeight + 0.5;
+
+    if (fits()) return;
+
+    /* Busca binária encontra a maior escala que mantém todos os
+       links dentro da parada, sem criar rolagem interna. */
+    let low = 0.5;
+    let high = 1;
+
+    for (let i = 0; i < 12; i++) {
+
+        const middle = (low + high) / 2;
+        partners.style.fontSize = middle + "em";
+        partners.style.gap = Math.max(2, 7 * middle) + "px";
+
+        if (fits()) {
+            low = middle;
+        } else {
+            high = middle;
+        }
+
+    }
+
+    partners.style.fontSize = low + "em";
+    partners.style.gap = Math.max(2, 7 * low) + "px";
+}
+
+/* =====================================================
+   REDE — AJUSTE DOS NOMES PARA UMA ÚNICA LINHA
+===================================================== */
+
+function fitNetworkNames() {
+
+    const names = networkViewport.querySelectorAll(
+        "#networkContent .networkCore .networkPerson span"
+    );
+
+    names.forEach(name => {
+
+        /* Tamanho padrão */
+        name.style.fontSize = "0.95em";
+
+        const fits = () => {
+            return name.scrollWidth <= name.clientWidth + 1;
+        };
+
+        if (fits()) return;
+
+        /* Reduz somente o nome que não couber */
+        let low = 0.45;
+        let high = 0.95;
+
+        name.style.fontSize = low + "em";
+
+        if (!fits()) return;
+
+        for (let i = 0; i < 12; i++) {
+
+            const middle = (low + high) / 2;
+
+            name.style.fontSize = middle + "em";
+
+            if (fits()) {
+                low = middle;
+            } else {
+                high = middle;
+            }
+
+        }
+
+        name.style.fontSize = low.toFixed(3) + "em";
+
+    });
+
+}
+
+function resizeNetworkStops() {
+
+    if (!networkStops.length) return;
+
+    /* getBoundingClientRect preserva frações de pixel; clientHeight
+       arredonda o valor e podia deixar aparecer 1px do movimento seguinte. */
+    networkStepHeight =
+        networkViewport.getBoundingClientRect().height;
+
+    if (!networkStepHeight) return;
+
+    networkViewport.style.setProperty(
+        "--network-step-height",
+        networkStepHeight + "px"
+    );
+
+    networkStops.forEach(stop => {
+
+        stop.style.flexBasis =
+            networkStepHeight + "px";
+
+        stop.style.height =
+            networkStepHeight + "px";
+
+        stop.style.maxHeight =
+            networkStepHeight + "px";
+
+    });
+
+    fitNetworkPartnerships();
+fitNetworkNames();
+applyNetworkPosition(false);
+}
+
+
+/* INICIALIZA OS MOVIMENTOS */
+
+function initializeNetworkNavigation(preserveIndex = 0) {
+
+    const networkContent =
+        networkViewport.querySelector("#networkContent");
+
+    if (!networkContent) {
+
+        networkStops = [];
+        networkCurrentIndex = 0;
+
+        updateNetworkProgress();
+
+        return;
+    }
+
+    /* Compatibilidade com as duas estruturas de Rede usadas no projeto:
+       - duas seções (Núcleo Regular + Parcerias);
+       - cinco paradas antigas (quatro integrantes + Parcerias).
+       Em ambos os casos, a navegação final terá somente duas paradas. */
+    const networkSections = Array.from(
+        networkContent.querySelectorAll(":scope > .networkSection")
+    );
+
+    if (networkSections.length) {
+        networkSections.forEach(section => {
+            section.classList.add("networkStop");
+        });
+
+        networkSections[0].classList.add("networkCore");
+        networkStops = networkSections;
+
+    } else {
+        const directStops = Array.from(
+            networkContent.querySelectorAll(":scope > .networkStop")
+        );
+
+        if (directStops.length >= 5) {
+            const coreStop = directStops[0];
+            const peopleGrid = document.createElement("div");
+            peopleGrid.className = "networkPeople";
+
+            directStops.slice(0, 4).forEach(stop => {
+                const person = stop.querySelector(".networkPerson");
+                if (person) peopleGrid.appendChild(person);
+            });
+
+            coreStop.querySelectorAll(".networkCategory").forEach(title => {
+                title.remove();
+            });
+
+            coreStop.appendChild(peopleGrid);
+            coreStop.classList.add("networkCore");
+
+            directStops.slice(1, 4).forEach(stop => stop.remove());
+
+            networkStops = [coreStop, ...directStops.slice(4)];
+
+        } else {
+            networkStops = directStops;
+            if (networkStops[0]) {
+                networkStops[0].classList.add("networkCore");
+            }
+        }
+    }
+
+        networkCurrentIndex = Math.min(
+    preserveIndex,
+    Math.max(0, networkStops.length - 1)
+);
+
+networkAnimating = false;
+
+    if (networkTransitionTimer !== null) {
+        clearTimeout(networkTransitionTimer);
+        networkTransitionTimer = null;
+    }
+
+    resizeNetworkStops();
+
+    updateNetworkHeader();
+    updateNetworkProgress();
+
+}
+
+
+/* OBSERVA MUDANÇAS NA ÁREA DISPONÍVEL DA REDE */
+
+let networkViewportObserver = null;
+
+if ("ResizeObserver" in window) {
+
+    networkViewportObserver = new ResizeObserver(() => {
+
+        if (!contentWindow.classList.contains("network")) return;
+        if (!networkStops.length) return;
+
+        resizeNetworkStops();
+
+    });
+
+    networkViewportObserver.observe(networkViewport);
+
+}
+
+
+/* FINALIZA A ANIMAÇÃO */
+
+function finishNetworkTransition() {
+
+    networkAnimating = false;
+
+    if (networkTransitionTimer !== null) {
+        clearTimeout(networkTransitionTimer);
+        networkTransitionTimer = null;
+    }
+}
+
+
+/* MUDA PARA UM MOVIMENTO */
+
+function goToNetworkStep(index) {
+
+    if (!isNetworkActive()) return;
+
+    if (!networkStops.length) return;
+
+    if (networkAnimating) return;
+
+    const nextIndex = Math.max(
+        0,
+        Math.min(networkStops.length - 1, index)
+    );
+
+    if (nextIndex === networkCurrentIndex) return;
+
+    /* ANIMA A TRANSFORMAÇÃO DO INDICADOR */
+
+    animateNetworkArrow(nextIndex === 1);
+
+    networkCurrentIndex = nextIndex;
+    networkAnimating = true;
+
+    applyNetworkPosition(true);
+
+    networkTransitionTimer = setTimeout(() => {
+        finishNetworkTransition();
+    }, 600);
+}
+
+
+/* MOVIMENTO ANTERIOR E SEGUINTE */
+
+function nextNetworkStep() {
+    goToNetworkStep(networkCurrentIndex + 1);
+}
+
+function previousNetworkStep() {
+    goToNetworkStep(networkCurrentIndex - 1);
+}
+
+
+/* CLIQUE NO TRIÂNGULO */
+
+networkStepControl.addEventListener("click", () => {
+
+    if (!isNetworkActive()) return;
+
+    if (networkCurrentIndex === 0) {
+        goToNetworkStep(1);
+    } else {
+        goToNetworkStep(0);
+    }
+
+});
+
+
+/* =====================================================
+   ROLAGEM GLOBAL — TODA A TELA
+===================================================== */
+
+document.addEventListener("wheel", event => {
+
+    if (!isNetworkActive()) return;
+
+    /* Elementos de interface que não devem acionar a Rede */
+    const protectedArea = event.target.closest(
+        "#header, #mainMenu, #siteControls, #emailContact, #networkStepControl"
+    );
+
+    if (protectedArea) return;
+
+    event.preventDefault();
+
+    if (networkAnimating) return;
+
+    if (Math.abs(event.deltaY) < 12) return;
+
+    if (event.deltaY > 0) {
+        nextNetworkStep();
+    } else {
+        previousNetworkStep();
+    }
+
+}, { passive: false });
+
+
+/* TOQUE — CELULAR */
+
+networkViewport.addEventListener("touchstart", event => {
+
+    if (!isNetworkActive()) return;
+
+    if (event.touches.length !== 1) return;
+
+    networkTouchStartY =
+        event.touches[0].clientY;
+
+}, { passive: true });
+
+
+networkViewport.addEventListener("touchend", event => {
+
+    if (!isNetworkActive()) return;
+
+    if (networkTouchStartY === null) return;
+
+    const touchEndY =
+        event.changedTouches[0].clientY;
+
+    const difference =
+        networkTouchStartY - touchEndY;
+
+    networkTouchStartY = null;
+
+    if (Math.abs(difference) < 35) return;
+
+    if (difference > 0) {
+        nextNetworkStep();
+    } else {
+        previousNetworkStep();
+    }
+
+}, { passive: true });
+
+
+networkViewport.addEventListener("touchcancel", () => {
+    networkTouchStartY = null;
+});
+
+/* =====================================================
+   TOQUE GLOBAL — FORA DA JANELA DA REDE
+===================================================== */
+
+let globalNetworkTouchStartY = null;
+let globalNetworkTouchStartedOutside = false;
+
+document.addEventListener("touchstart", event => {
+
+    if (!isNetworkActive()) return;
+
+    if (event.touches.length !== 1) return;
+
+    const target = event.target;
+
+    const protectedArea = target.closest(
+        "#header, #mainMenu, #siteControls, #emailContact, #networkStepControl"
+    );
+
+    if (protectedArea) return;
+
+    /* A janela da Rede já possui seu próprio controle de toque */
+    if (target.closest("#contentWindow")) return;
+
+    globalNetworkTouchStartedOutside = true;
+
+    globalNetworkTouchStartY =
+        event.touches[0].clientY;
+
+}, { passive: true });
+
+
+document.addEventListener("touchend", event => {
+
+    if (!globalNetworkTouchStartedOutside) return;
+
+    globalNetworkTouchStartedOutside = false;
+
+    if (globalNetworkTouchStartY === null) return;
+
+    const difference =
+        globalNetworkTouchStartY -
+        event.changedTouches[0].clientY;
+
+    globalNetworkTouchStartY = null;
+
+    if (Math.abs(difference) < 35) return;
+
+    if (difference > 0) {
+        nextNetworkStep();
+    } else {
+        previousNetworkStep();
+    }
+
+}, { passive: true });
+
+
+document.addEventListener("touchcancel", () => {
+
+    globalNetworkTouchStartY = null;
+    globalNetworkTouchStartedOutside = false;
+
+});
+
+/* TECLADO */
+
+document.addEventListener("keydown", event => {
+
+    if (!isNetworkActive()) return;
+
+    const activeElement =
+        document.activeElement;
+
+    if (
+        activeElement &&
+        (
+            activeElement.closest("#networkContent a") ||
+            activeElement.closest("#networkStepControl")
+        )
+    ) {
+        return;
+    }
+
+    if (
+        event.key === "ArrowDown" ||
+        event.key === "PageDown"
+    ) {
+        event.preventDefault();
+        nextNetworkStep();
+    }
+
+    if (
+        event.key === "ArrowUp" ||
+        event.key === "PageUp"
+    ) {
+        event.preventDefault();
+        previousNetworkStep();
+    }
+
+    if (event.key === "Home") {
+        event.preventDefault();
+        goToNetworkStep(0);
+    }
+
+    if (event.key === "End") {
+        event.preventDefault();
+        goToNetworkStep(networkStops.length - 1);
+    }
+
+});
+
+
+/* REDIMENSIONAMENTO DA JANELA */
+
+let networkResizeTimer = null;
+
+window.addEventListener("resize", () => {
+
+    if (!contentWindow.classList.contains("network")) return;
+
+    if (networkResizeTimer !== null) {
+        clearTimeout(networkResizeTimer);
+    }
+
+    networkResizeTimer = setTimeout(() => {
+
+        resizeNetworkStops();
+
+        networkResizeTimer = null;
+
+    }, 100);
+
+});
+
+
+/* =====================================================
+   FECHAMENTO ANIMADO DO CONTEÚDO
+===================================================== */
+
+function closeContent(callback) {
+
+    if (callback) {
+        contentCloseCallbacks.push(callback);
+    }
+
+    if (contentCloseTimeout !== null) return;
+
+    contentRequestId++;
+
+    finishNetworkTransition();
+
+    const isOpen =
+        contentWindow.classList.contains("open");
+
+    const isVisible =
+        contentWindow.classList.contains("visible");
+
+    if (!isOpen) {
+
+        contentWindow.classList.remove(
+            "open",
+            "visible",
+            "plain",
+            "realization",
+            "realizationCatalog",
+            "network",
+            "loading"
+        );
+
+        contentWindow.dataset.section = "";
+        contentWindow.dataset.realizationSlug = "";
+        activeRealizationSlug = "";
+        contentText.textContent = "";
+
+        networkStops = [];
+        networkCurrentIndex = 0;
+
+        updateNetworkProgress();
+
+        const callbacks = contentCloseCallbacks.splice(0);
+        callbacks.forEach(fn => fn());
+
+        return;
+    }
+
+    contentWindow.classList.remove("visible");
+
+    contentCloseTimeout = setTimeout(() => {
+
+        contentWindow.classList.remove(
+            "open",
+            "plain",
+            "realization",
+            "realizationCatalog",
+            "network",
+            "loading"
+        );
+
+        contentWindow.dataset.section = "";
+        contentWindow.dataset.realizationSlug = "";
+        activeRealizationSlug = "";
+
+        contentText.textContent = "";
+        contentText.scrollTop = 0;
+
+        networkStops = [];
+        networkCurrentIndex = 0;
+
+        updateNetworkProgress();
+
+        contentCloseTimeout = null;
+
+        const callbacks = contentCloseCallbacks.splice(0);
+        callbacks.forEach(fn => fn());
+
+    }, isVisible ? 600 : 0);
+
+}
+
+
+/* =====================================================
+   PREPARA A ENTRADA DE UM NOVO CONTEÚDO
+===================================================== */
+
+function prepareContent(callback) {
+
+    const transitionId = ++contentTransitionId;
+
+    finishHomeAnimation(() => {
+
+        if (transitionId !== contentTransitionId) return;
+
+        closeContent(() => {
+
+            if (transitionId !== contentTransitionId) return;
+
+            callback();
+
+        });
+
+    });
+
+}
+
+
+/* =====================================================
+   TROCA DE IDIOMA
+===================================================== */
+
+function changeLanguage(language) {
+
+    if (!translations[language]) return;
+
+    currentLanguage = language;
+
+    localStorage.setItem(
+        "rdct-language",
+        currentLanguage
+    );
+
+    updateLanguageInterface();
+    updateLogoTitle();
+
+    const section = contentWindow.dataset.section || "";
+    const previousNetworkIndex = networkCurrentIndex;
+
+    /* SOBRE — RECARREGA O TEXTO NO NOVO IDIOMA */
+
+    if (section === "sobre") {
+
+        const requestId = ++contentRequestId;
+
+        contentWindow.classList.add("loading");
+
+        loadText(
+            getContentPath(section),
+            contentText,
+            requestId
+        ).finally(() => {
+
+            if (requestId === contentRequestId) {
+
+    contentWindow.classList.remove("loading");
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(fitPlainTextToHeight);
+    });
+
+}
+
+        });
+
+    }
+
+    /* REDE — NÃO RECARREGA O HTML NEM AS FOTOGRAFIAS */
+
+    else if (section === "rede") {
+
+        updateNetworkHeader();
+
+    }
+
+    /* REALIZAÇÕES */
+
+    else if (section.startsWith("realizacao-")) {
+    updateActiveRealizationLanguage();
+
+    }
+
+}
+
+
+/* LANGUAGE BUTTONS */
+
+document.querySelectorAll(
+    "[data-language]"
+).forEach(button => {
+
+    button.addEventListener("click", () => {
+        changeLanguage(button.dataset.language);
+    });
+
+});
+
+
+/* RESTORE LANGUAGE */
+
+if (!translations[currentLanguage]) {
+    currentLanguage = "pt";
+}
+
+updateLanguageInterface();
+updateLogoTitle();
+
+
+/* RESTORE PREFERENCES */
+
+updateFontSize();
+updateTheme();
+
+/* =====================================================
+   LOAD TEXT
+===================================================== */
+
+async function loadText(path, target, requestId) {
+
+    try {
+
+        const response = await fetch(path);
+
+        if (!response.ok) {
+            throw new Error("Não foi possível carregar " + path);
+        }
+
+        const text = await response.text();
+
+        if (requestId !== contentRequestId) {
+            return;
+        }
+
+        /* Limpa o conteúdo anterior */
+        target.replaceChildren();
+
+        /* Arquivos TXT: cria parágrafos automaticamente */
+        if (/\.txt(?:[?#]|$)/i.test(path)) {
+
+            appendParagraphs(target, text);
+
+        } else {
+
+            /* Outros arquivos: preserva a interpretação HTML */
+            target.innerHTML = text.trim();
+
+        }
+
+        target.scrollTop = 0;
+
+        if (
+            target.id === "contentText" &&
+            contentWindow.classList.contains("network") &&
+            !contentWindow.classList.contains("loading")
+        ) {
+            initializeNetworkNavigation();
+        }
+
+    } catch (error) {
+
+        if (requestId !== contentRequestId) {
+            return;
+        }
+
+        console.error(error);
+
+        target.textContent =
+            translations[currentLanguage].error;
+    }
+
+}
+/* =====================================================
+   TIPOGRAFIA — AJUSTE VERTICAL DO TEXTO SOBRE
+===================================================== */
+
+function fitPlainTextToHeight() {
+
+    if (
+        contentWindow.dataset.section !== "sobre" ||
+        !contentWindow.classList.contains("plain") ||
+        contentWindow.classList.contains("network") ||
+        !contentWindow.classList.contains("open") ||
+        contentWindow.classList.contains("loading")
+    ) {
+        return;
+    }
+
+    const property = "--content-fit-scale";
+
+    /* Sempre começa pelo tamanho natural da fonte. */
+    contentWindow.style.setProperty(property, "1");
+
+    const fits = () => {
+        return (
+            contentText.scrollHeight <=
+            contentText.clientHeight + 1
+        );
+    };
+
+    if (!contentText.clientHeight || fits()) {
+        return;
+    }
+
+    /* Só reduz se o texto ultrapassar a altura disponível. */
+    let low = 0.8;
+    let high = 1;
+
+    contentWindow.style.setProperty(
+        property,
+        String(low)
+    );
+
+    /* Se nem na escala mínima couber, mantém essa escala
+       e deixa a rolagem disponível. */
+    if (!fits()) {
+        return;
+    }
+
+    /* Encontra a maior fonte que permite acomodar o texto. */
+    for (let i = 0; i < 12; i++) {
+
+        const middle = (low + high) / 2;
+
+        contentWindow.style.setProperty(
+            property,
+            String(middle)
+        );
+
+        if (fits()) {
+            low = middle;
+        } else {
+            high = middle;
+        }
+
+    }
+
+    contentWindow.style.setProperty(
+        property,
+        low.toFixed(3)
+    );
+
+}
+
+
+/* RECALCULA QUANDO A JANELA MUDA DE DIMENSÃO */
+
+let plainFitResizeTimer = null;
+
+window.addEventListener("resize", () => {
+
+    if (
+        contentWindow.dataset.section !== "sobre" ||
+        !contentWindow.classList.contains("open") ||
+        contentWindow.classList.contains("loading")
+    ) {
+        return;
+    }
+
+    clearTimeout(plainFitResizeTimer);
+
+    plainFitResizeTimer = setTimeout(() => {
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(fitPlainTextToHeight);
+        });
+
+    }, 100);
+
+});
+/* =====================================================
+   SOBRE — AJUSTE DA FONTE À ALTURA DISPONÍVEL
+===================================================== */
+
+function fitAboutContent() {
+
+    if (
+        contentWindow.dataset.section !== "sobre" ||
+        !contentWindow.classList.contains("open") ||
+        contentWindow.classList.contains("loading")
+    ) {
+        return;
+    }
+
+    const property = "--content-fit-scale";
+
+    /* Começa pelo tamanho solicitado em A+ / A− */
+    contentWindow.style.setProperty(property, "1");
+
+    const fits = () => {
+        return contentText.scrollHeight <=
+            contentText.clientHeight + 1;
+    };
+
+    if (!contentText.clientHeight || fits()) {
+        return;
+    }
+
+    /* Reduz somente se o texto não couber */
+    let low = 0.35;
+    let high = 1;
+
+    contentWindow.style.setProperty(
+        property,
+        String(low)
+    );
+
+    if (!fits()) return;
+
+    for (let i = 0; i < 14; i++) {
+
+        const middle = (low + high) / 2;
+
+        contentWindow.style.setProperty(
+            property,
+            String(middle)
+        );
+
+        if (fits()) {
+            low = middle;
+        } else {
+            high = middle;
+        }
+
+    }
+
+    contentWindow.style.setProperty(
+        property,
+        low.toFixed(3)
+    );
+
+}
+
+window.addEventListener("resize", () => {
+
+    if (contentWindow.dataset.section !== "sobre") return;
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(fitAboutContent);
+    });
+
+});
+
+/* =====================================================
+   ENTRADA VISUAL DO CONTEÚDO
+===================================================== */
+
+function revealContent() {
+
+    requestAnimationFrame(() => {
+
+        requestAnimationFrame(() => {
+            contentWindow.classList.add("visible");
+        });
+
+    });
+}
+
+
+/* =====================================================
+   OPEN CONTENT
+===================================================== */
+
+function openPlainContent(section, path) {
+
+    prepareContent(() => {
+
+        const requestId = ++contentRequestId;
+
+        contentWindow.classList.remove("realization", "realizationCatalog");
+
+        contentWindow.classList.add("plain");
+
+        contentWindow.classList.toggle(
+            "network",
+            section === "rede"
+        );
+
+        contentWindow.classList.add("loading");
+        contentWindow.classList.add("open");
+
+        contentWindow.dataset.section = section;
+
+        contentText.scrollTop = 0;
+        contentText.textContent = "";
+
+        networkStops = [];
+        networkCurrentIndex = 0;
+
+        updateNetworkProgress();
+
+        revealContent();
+
+        loadText(path, contentText, requestId)
+            .finally(() => {
+
+                if (requestId === contentRequestId) {
+
+    contentWindow.classList.remove("loading");
+
+    if (section === "rede") {
+
+        initializeNetworkNavigation();
+
+    } else if (section === "sobre") {
+
+        requestAnimationFrame(() => {
+            requestAnimationFrame(fitAboutContent);
+        });
+
+    }
+
+}
+
+            });
+
+    });
+
+}
+
+
+/* =====================================================
+   REALIZAÇÕES — CATÁLOGO E APRESENTAÇÃO
+===================================================== */
+
+function localizedValue(values) {
+
+    if (!values) return "";
+
+    return values[currentLanguage] ||
+        values.pt ||
+        values.en ||
+        values.es ||
+        "";
+
+}
+
+function registerLanguageUpdater(element, updater) {
+    element._languageUpdater = updater;
+    updater();
+    return element;
+}
+
+function updateActiveRealizationLanguage() {
+
+    if (!contentWindow.classList.contains("realization")) return;
+
+    const elements = contentText.querySelectorAll("*");
+
+    elements.forEach(element => {
+
+        if (!element.isConnected) return;
+
+        if (typeof element._languageUpdater === "function") {
+            element._languageUpdater();
+        }
+
+    });
+
+    }
+
+
+function getRealizationTitle(realization) {
+
+    return (
+        realization.menu_title ||
+        realization.slug.replace(/^\d+-/, "")
+    ).replace(/\s*\((\d{4}(?:[-_]\d{2,4})?)\)/g, " [$1]");
+
+}
+
+
+function getRealizationYear(realization) {
+
+    return (
+        realization.year ||
+        (realization.slug.match(/\((\d{4})\)$/) || [])[1] ||
+        ""
+    );
+
+}
+
+/* =====================================================
+   REALIZAÇÕES — DROPDOWN DE TÍTULOS
+===================================================== */
+
+function renderRealizationsDropdown() {
+
+    let dropdown = document.getElementById("realizationsDropdown");
+
+    if (!dropdown) {
+
+        dropdown = document.createElement("div");
+        dropdown.id = "realizationsDropdown";
+
+        realizationsToggle.insertAdjacentElement(
+            "afterend",
+            dropdown
+        );
+
+    }
+
+    dropdown.replaceChildren();
+
+    const items = [...realizationCatalog].reverse();
+
+    items.forEach(realization => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "realizationDropdownItem";
+        button.dataset.realization = realization.slug;
+        button.textContent = getRealizationTitle(realization);
+
+        if (realization.slug === activeRealizationSlug) {
+            button.setAttribute("aria-current", "true");
+        }
+
+        button.addEventListener("click", () => {
+            openRealization(realization.slug);
+        });
+
+        dropdown.appendChild(button);
+
+    });
+
+    return dropdown;
+
+}
+
+
+
+let realizationsDropdownCloseTimer = null;
+
+function setRealizationsDropdown(open) {
+
+    const dropdown = renderRealizationsDropdown();
+
+    if (realizationsDropdownCloseTimer !== null) {
+        clearTimeout(realizationsDropdownCloseTimer);
+        realizationsDropdownCloseTimer = null;
+    }
+
+    if (open) {
+
+        document.body.classList.add(
+            "realizations-dropdown-open"
+        );
+
+        dropdown.classList.add("open");
+
+    } else {
+
+        // Primeiro inicia o fade-out do dropdown
+        dropdown.classList.remove("open");
+
+        // Só depois reposiciona a janela
+        realizationsDropdownCloseTimer = setTimeout(() => {
+
+            if (!dropdown.classList.contains("open")) {
+                document.body.classList.remove(
+                    "realizations-dropdown-open"
+                );
+            }
+
+            realizationsDropdownCloseTimer = null;
+
+        }, 600);
+
+    }
+
+    realizationsToggle.setAttribute(
+        "aria-expanded",
+        String(open)
+    );
+
+}
+
+function isMobileRealizations() {
+    return window.matchMedia("(max-width: 600px)").matches;
+}
+
+
+/* GRADE DO CATÁLOGO — MAIOR MINIATURA POSSÍVEL */
+
+function fitDesktopRealizationGrid(grid, itemCount) {
+
+    if (!grid || isMobileRealizations() || !itemCount) return;
+
+    const maxWidth = Math.min(1500, window.innerWidth - 80);
+    const maxHeight = window.innerHeight * 0.60 - 20;
+    const gap = 14;
+
+    let bestColumns = 1;
+    let bestTileSize = 0;
+
+    // Testa todas as distribuições possíveis
+    for (let columns = 1; columns <= itemCount; columns++) {
+
+        const rows = Math.ceil(itemCount / columns);
+
+        const tileByWidth =
+            (maxWidth - gap * (columns - 1)) / columns;
+
+        const tileByHeight =
+            (maxHeight - gap * (rows - 1)) / rows;
+
+        const tileSize = Math.min(
+            tileByWidth,
+            tileByHeight
+        );
+
+        // Sempre escolhe a organização com as maiores miniaturas
+        if (tileSize > bestTileSize) {
+            bestTileSize = tileSize;
+            bestColumns = columns;
+        }
+    }
+
+    const gridWidth =
+        bestTileSize * bestColumns +
+        gap * (bestColumns - 1);
+
+    grid.style.gridTemplateColumns =
+        `repeat(${bestColumns}, minmax(0, 1fr))`;
+
+    grid.style.width = `${gridWidth}px`;
+}
+
+window.addEventListener("resize", () => {
+    const grid = contentWindow.querySelector(".realizationCatalogGrid");
+    if (grid) fitDesktopRealizationGrid(grid, grid.children.length);
+});
+
+function renderRealizationMenu() {
+
+    if (contentWindow.dataset.section !== "realizacoes") return;
+
+    const grid = document.createElement("div");
+    grid.className = "realizationCatalogGrid";
+
+    const items = [...realizationCatalog].reverse();
+
+    if (!items.length) {
+
+        const empty = document.createElement("p");
+        empty.className = "realizationCatalogEmpty";
+        empty.textContent = "Nenhuma realização encontrada.";
+
+        contentText.replaceChildren(empty);
+        return;
+
+    }
+
+    items.forEach(realization => {
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "realizationCatalogItem";
+        button.dataset.realization = realization.slug;
+        button.setAttribute("aria-label", getRealizationTitle(realization));
+
+        if (realization.preview_image) {
+
+            const image = document.createElement("img");
+            image.src = realization.preview_image;
+            image.alt = getRealizationTitle(realization);
+            image.loading = "lazy";
+
+            button.appendChild(image);
+
+        }
+
+        button.addEventListener("click", () => {
+    openRealization(realization.slug);
+});
+
+        grid.appendChild(button);
+
+    });
+
+    contentText.replaceChildren(grid);
+    contentText.scrollTop = 0;
+    fitDesktopRealizationGrid(grid, items.length);
+
+}
+
+/* =====================================================
+   VOLTAR À GALERIA DE MINIATURAS
+===================================================== */
+
+/* =====================================================
+   REALIZAÇÕES — TRANSIÇÃO ENTRE PÁGINA E GALERIA
+===================================================== */
+
+let realizationTransitionTimer = null;
+
+
+function transitionRealizationView(callback) {
+
+    const transitionId = ++contentTransitionId;
+
+    if (realizationTransitionTimer !== null) {
+        clearTimeout(realizationTransitionTimer);
+        realizationTransitionTimer = null;
+    }
+
+    /* Inicia o fade-out da janela atual */
+    contentWindow.classList.remove("visible");
+
+    realizationTransitionTimer = setTimeout(() => {
+
+        if (transitionId !== contentTransitionId) return;
+
+        realizationTransitionTimer = null;
+
+        callback();
+
+    }, 600);
+
+}
+
+
+/* =====================================================
+   VOLTAR À GALERIA DE MINIATURAS
+===================================================== */
+
+
+function showRealizationCatalog() {
+
+    const desktop = !isMobileRealizations();
+
+    /* Inicia o fade-out do dropdown,
+       mas mantém o posicionamento da janela */
+
+    if (desktop) {
+
+        const dropdown = document.getElementById(
+            "realizationsDropdown"
+        );
+
+        if (dropdown) {
+            dropdown.classList.remove("open");
+        }
+
+        realizationsToggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+
+    }
+
+    /* Fade-out simultâneo da janela e do dropdown */
+
+    transitionRealizationView(() => {
+
+        /* Só agora remove a classe que desloca a janela */
+
+        if (desktop) {
+            document.body.classList.remove(
+                "realizations-dropdown-open"
+            );
+        }
+
+        activeRealizationSlug = "";
+
+        contentWindow.classList.remove(
+            "plain",
+            "network",
+            "realization",
+            "loading"
+        );
+
+        contentWindow.classList.add(
+            "realizationCatalog",
+            "open"
+        );
+
+        contentWindow.dataset.section = "realizacoes";
+        contentWindow.dataset.realizationSlug = "";
+
+        contentWindow.style.removeProperty(
+            "--content-fit-scale"
+        );
+
+        contentText.scrollTop = 0;
+
+        renderRealizationMenu();
+
+        /* Fade-in padrão do site */
+        revealContent();
+
+        });
+
+}
+
+/* ABRIR A GRADE */
+
+function openRealizationCatalog() {
+
+    setRealizationsDropdown(false);
+    prepareContent(async () => {
+
+        await loadRealizationCatalog();
+        renderRealizationsDropdown();
+
+        contentWindow.classList.remove(
+            "plain",
+            "network",
+            "realization",
+            "loading"
+        );
+
+        contentWindow.classList.add(
+            "realizationCatalog",
+            "open"
+        );
+
+        contentWindow.dataset.section = "realizacoes";
+        contentWindow.dataset.realizationSlug = "";
+        contentWindow.style.removeProperty("--content-fit-scale");
+
+        contentText.scrollTop = 0;
+
+        renderRealizationMenu();
+        revealContent();
+
+    });
+
+}
+
+
+async function loadRealizationCatalog() {
+
+    if (realizationCatalogPromise) return realizationCatalogPromise;
+
+    realizationCatalogPromise = fetch(
+        "ativos/realizacoes/catalogo.json",
+        { cache: "no-store" }
+    )
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Catálogo de realizações não encontrado.");
+            }
+            return response.json();
+        })
+        .then(data => {
+            realizationCatalog = Array.isArray(data.realizations)
+                ? data.realizations
+                : [];
+            renderRealizationMenu();
+            return realizationCatalog;
+        })
+        .catch(error => {
+            console.warn(error);
+            realizationCatalog = [];
+            renderRealizationMenu();
+            return [];
+        });
+
+    return realizationCatalogPromise;
+
+}
+
+
+/* =====================================================
+   FORMATAÇÃO DE PARÁGRAFOS
+===================================================== */
+
+function appendParagraphs(container, text) {
+
+    if (!text) return;
+
+    const normalizedText = String(text)
+        .replace(/\\n/g, "\n")
+        .replace(/\r\n?/g, "\n")
+        .trim();
+
+    if (!normalizedText) return;
+
+    /* Se já existem parágrafos HTML, preserva a estrutura */
+    if (/<p[\s>]/i.test(normalizedText)) {
+        container.innerHTML = normalizedText;
+        return;
+    }
+
+    /* Separa os blocos por linhas em branco */
+    normalizedText
+        .split(/\n\s*\n/)
+        .map(paragraph => paragraph.trim())
+        .filter(Boolean)
+        .forEach(paragraph => {
+
+            const p = document.createElement("p");
+
+            /* Preserva marcações como <strong> */
+            p.innerHTML = paragraph.replace(/\n/g, "<br>");
+
+            container.appendChild(p);
+
+        });
+
+}
+
+function appendMetadata(container, metadata) {
+
+    const data = localizedValue(metadata);
+    if (!data || typeof data !== "object") return;
+
+    const meta = document.createElement("div");
+    meta.className = "realizationMeta";
+
+    registerLanguageUpdater(meta, () => {
+
+        const currentData = localizedValue(metadata) || {};
+
+        meta.replaceChildren();
+
+        if (currentData.title) {
+            const title = document.createElement("div");
+            title.className = "realizationMetaTitle";
+            title.textContent = currentData.title;
+            meta.appendChild(title);
+        }
+
+        if (currentData.description) {
+            const description = document.createElement("div");
+            description.className = "realizationMetaDescription";
+            description.textContent = currentData.description;
+            meta.appendChild(description);
+        }
+
+        if (currentData.credit) {
+            const credit = document.createElement("div");
+            credit.className = "realizationMetaCredit";
+
+            const label = document.createElement("span");
+            label.className = "realizationMetaLabel";
+            label.textContent = translations[currentLanguage].credit + ": ";
+
+            credit.append(label, document.createTextNode(currentData.credit));
+            meta.appendChild(credit);
+        }
+
+        if (currentData.source) {
+            const source = document.createElement("div");
+            source.className = "realizationMetaSource";
+
+            const label = document.createElement("span");
+            label.className = "realizationMetaLabel";
+            label.textContent = translations[currentLanguage].source + ": ";
+
+            source.append(label, document.createTextNode(currentData.source));
+            meta.appendChild(source);
+        }
+
+    });
+
+    if (meta.childNodes.length) {
+        container.appendChild(meta);
+    }
+
+}
+
+
+function normalizeEmbedUrl(rawUrl, mediaType) {
+
+    try {
+        const url = new URL(String(rawUrl).trim());
+        if (!["https:", "http:"].includes(url.protocol)) return null;
+
+        const host = url.hostname.toLowerCase().replace(/^www\./, "");
+        const parts = url.pathname.split("/").filter(Boolean);
+
+        if (mediaType === "text") {
+            return url.protocol === "https:" ? url.href : null;
+        }
+
+        if (mediaType === "video" && (host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be" || host === "youtube-nocookie.com")) {
+            let id = "";
+            if (host === "youtu.be") id = parts[0] || "";
+            else if (url.searchParams.get("v")) id = url.searchParams.get("v");
+            else if (["embed", "shorts", "live"].includes(parts[0])) id = parts[1] || "";
+            if (!id && host === "youtube-nocookie.com" && parts[0] === "embed") id = parts[1] || "";
+            return id ? "https://www.youtube.com/embed/" + encodeURIComponent(id) : null;
+        }
+
+        if (mediaType === "video" && (host === "vimeo.com" || host === "player.vimeo.com")) {
+            const id = host === "player.vimeo.com" ? parts[1] : parts[0];
+            return id && /^\d+$/.test(id) ? "https://player.vimeo.com/video/" + id : null;
+        }
+
+        if (mediaType === "audio" && (host === "open.spotify.com" || host === "spotify.com")) {
+            if (parts[0] === "embed") return url.href;
+            const index = parts.findIndex(part => ["track", "album", "playlist", "episode", "show"].includes(part));
+            if (index >= 0 && parts[index + 1]) {
+                return "https://open.spotify.com/embed/" + parts[index] + "/" + encodeURIComponent(parts[index + 1]);
+            }
+            return null;
+        }
+
+        if (mediaType === "audio" && (host === "deezer.com" || host === "widget.deezer.com")) {
+            if (host === "widget.deezer.com" && url.pathname.includes("/widget/")) return url.href;
+            const index = parts.findIndex(part => ["track", "album", "playlist", "episode"].includes(part));
+            if (index >= 0 && parts[index + 1]) {
+                return "https://widget.deezer.com/widget/dark/" + parts[index] + "/" + encodeURIComponent(parts[index + 1]);
+            }
+            return null;
+        }
+
+        if (mediaType === "audio" && (host === "soundcloud.com" || host === "w.soundcloud.com")) {
+            if (host === "w.soundcloud.com" && url.pathname.includes("/player")) return url.href;
+            return "https://w.soundcloud.com/player/?url=" + encodeURIComponent(url.href) + "&auto_play=false&hide_related=true&show_comments=true";
+        }
+
+        if (mediaType === "instagram" && (host === "instagram.com" || host === "instagr.am")) {
+            const kindIndex = parts.findIndex(part => ["p", "reel", "tv"].includes(part));
+            if (kindIndex >= 0 && parts[kindIndex + 1]) {
+                return "https://www.instagram.com/" + parts[kindIndex] + "/" + encodeURIComponent(parts[kindIndex + 1]) + "/embed/";
+            }
+            return null;
+        }
+
+    } catch (error) {
+        console.warn("Endereço de incorporação inválido:", rawUrl);
+    }
+
+    return null;
+
+}
+
+
+function createEmbed(item, mediaType) {
+
+    const src = normalizeEmbedUrl(item.embed_url, mediaType);
+
+    if (!src) {
+
+        const warning = document.createElement("p");
+        warning.className = "realizationEmpty";
+
+        registerLanguageUpdater(warning, () => {
+            warning.textContent = translations[currentLanguage].embedError;
+        });
+
+        return warning;
+    }
+
+    const frame = document.createElement("iframe");
+
+    frame.src = src;
+    frame.loading = "lazy";
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+    if (mediaType === "text") {
+
+        frame.className = "realizationEmbedFrame textEmbed";
+
+    } else if (mediaType === "instagram") {
+
+        frame.className = "realizationEmbedFrame instagramEmbed";
+        frame.setAttribute(
+            "allow",
+            "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+        );
+
+    } else if (mediaType === "audio") {
+
+        frame.className = "realizationEmbedFrame audioEmbed";
+
+        if (src.includes("deezer.com/widget/")) {
+            frame.classList.add("deezerEmbed");
+        }
+
+        if (src.includes("spotify.com/embed/")) {
+            frame.classList.add("spotifyEmbed");
+        }
+
+        frame.setAttribute(
+            "allow",
+            "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        );
+
+    } else {
+
+        frame.className = "realizationVideoFrame";
+
+        frame.setAttribute(
+            "allow",
+            "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        );
+
+    }
+
+    registerLanguageUpdater(frame, () => {
+
+        const title =
+            localizedValue(item.metadata)?.title ||
+            translations[currentLanguage].embeddedContent;
+
+        frame.title = title;
+        frame.setAttribute("title", title);
+
+    });
+
+    return frame;
+
+}
+
+
+function createMediaItem(item, mediaType) {
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "realizationMediaItem";
+
+    if (item.kind === "embed") {
+        wrapper.appendChild(createEmbed(item, mediaType));
+    } else if (mediaType === "video") {
+        const video = document.createElement("video");
+        video.className = "realizationVideo";
+        video.controls = true;
+        video.preload = "metadata";
+        video.playsInline = true;
+        const source = document.createElement("source");
+        source.src = item.path;
+        source.type = item.mime || "video/mp4";
+        video.appendChild(source);
+        wrapper.appendChild(video);
+    } else if (mediaType === "audio") {
+        const audio = document.createElement("audio");
+        audio.className = "realizationAudio";
+        audio.controls = true;
+        audio.preload = "metadata";
+        const source = document.createElement("source");
+        source.src = item.path;
+        source.type = item.mime || "audio/mpeg";
+        audio.appendChild(source);
+        wrapper.appendChild(audio);
+    }
+
+    appendMetadata(wrapper, item.metadata);
+    return wrapper;
+
+}
+
+
+function updateGalleryArrows(track, previous, next) {
+
+    previous.hidden = track.scrollLeft <= 2;
+    next.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+
+}
+
+
+function createGallery(items) {
+
+    const gallery = document.createElement("div");
+    gallery.className = "realizationGallery";
+
+    const previous = document.createElement("button");
+    previous.type = "button";
+    previous.className = "realizationGalleryArrow previous";
+    previous.textContent = "‹";
+registerLanguageUpdater(previous, () => {
+    previous.setAttribute(
+        "aria-label",
+        translations[currentLanguage].previousImage
+    );
+});
+    const next = document.createElement("button");
+    next.type = "button";
+    next.className = "realizationGalleryArrow next";
+    next.textContent = "›";
+registerLanguageUpdater(next, () => {
+    next.setAttribute(
+        "aria-label",
+        translations[currentLanguage].nextImage
+    );
+});
+    const track = document.createElement("div");
+    track.className = "realizationGalleryTrack";
+
+    items.forEach(item => {
+        const figure = document.createElement("figure");
+        figure.className = "realizationGalleryItem";
+        const image = document.createElement("img");
+        image.src = item.path;
+        image.loading = "lazy";
+        const meta = localizedValue(item.metadata) || {};
+registerLanguageUpdater(image, () => {
+
+    const currentMeta = localizedValue(item.metadata) || {};
+
+    image.alt = currentMeta.title || currentMeta.description || "";
+
+});        figure.appendChild(image);
+        appendMetadata(figure, item.metadata);
+        track.appendChild(figure);
+    });
+
+    previous.addEventListener("click", () => {
+        track.scrollBy({ left: -track.clientWidth * 0.8, behavior: "smooth" });
+    });
+    next.addEventListener("click", () => {
+        track.scrollBy({ left: track.clientWidth * 0.8, behavior: "smooth" });
+    });
+    track.addEventListener("scroll", () => updateGalleryArrows(track, previous, next));
+    window.addEventListener("resize", () => updateGalleryArrows(track, previous, next));
+    track.addEventListener("load", () => updateGalleryArrows(track, previous, next), true);
+
+    gallery.append(previous, track, next);
+    requestAnimationFrame(() => updateGalleryArrows(track, previous, next));
+    return gallery;
+
+}
+
+
+function renderActiveRealization(resetScroll = true) {
+
+    const realization = realizationCatalog.find(
+        item => item.slug === activeRealizationSlug
+    );
+
+    if (!realization) return;
+
+    const previousScroll = contentText.scrollTop;
+
+    const page = document.createElement("div");
+    page.className = "realizationPage";
+
+    const sections = Array.isArray(realization.sections)
+        ? realization.sections
+        : [];
+
+    sections.forEach(section => {
+
+        if (section.type === "presentation") {
+
+            const data = localizedValue(section.content) || {};
+
+            const block = document.createElement("section");
+            block.className = "realizationBlock realizationPresentation";
+
+            if (data.title) {
+
+                const title = document.createElement("h1");
+
+                registerLanguageUpdater(title, () => {
+
+                    const currentData = localizedValue(section.content) || {};
+                    const currentTitle = currentData.title || "";
+
+                    title.replaceChildren();
+
+                    const match = String(currentTitle).match(
+                        /^(.*?)(?:\s*[\(\[](\d{4}(?:[-_]\d{2,4})?)[\)\]])$/
+                    );
+
+                    if (match) {
+
+                        const name = document.createElement("strong");
+                        name.textContent = match[1].trim();
+
+                        const year = document.createElement("span");
+                        year.className = "realizationYear";
+                        year.textContent = ` [${match[2]}]`;
+
+                        title.append(name, year);
+
+                    } else {
+
+                        title.textContent = currentTitle;
+
+                    }
+
+                });
+
+                block.appendChild(title);
+
+            }
+
+            if (data.description) {
+
+                const description = document.createElement("div");
+                description.className = "realizationDescription";
+
+                registerLanguageUpdater(description, () => {
+
+                    description.replaceChildren();
+
+                    const currentData = localizedValue(section.content) || {};
+
+                    appendParagraphs(
+                        description,
+                        currentData.description
+                    );
+
+                });
+
+                block.appendChild(description);
+
+            }
+
+            page.appendChild(block);
+            return;
+
+        }
+
+        if (section.type === "credits") {
+
+            const text = localizedValue(section.content);
+            if (!text) return;
+
+            const block = document.createElement("section");
+            block.className = "realizationBlock realizationCredits";
+
+            registerLanguageUpdater(block, () => {
+
+                block.replaceChildren();
+
+                appendParagraphs(
+                    block,
+                    localizedValue(section.content)
+                );
+
+            });
+
+            page.appendChild(block);
+            return;
+
+        }
+
+        const items = Array.isArray(section.items)
+            ? section.items
+            : [];
+
+        if (!items.length) return;
+
+        const block = document.createElement("section");
+
+        block.className =
+            "realizationBlock realizationSection realization-" +
+            section.type;
+
+        if (section.type === "gallery") {
+
+            block.appendChild(createGallery(items));
+
+        } else if (
+            section.type === "video" ||
+            section.type === "audio" ||
+            section.type === "instagram"
+        ) {
+
+            items.forEach(item => {
+                block.appendChild(createMediaItem(item, section.type));
+            });
+
+        } else if (section.type === "text") {
+
+            items.forEach(item => {
+
+                if (item.kind === "embed") {
+
+                    const embedItem = document.createElement("div");
+                    embedItem.className = "realizationMediaItem";
+
+                    embedItem.appendChild(createEmbed(item, "text"));
+
+                    appendMetadata(embedItem, item.metadata);
+
+                    block.appendChild(embedItem);
+                    return;
+
+                }
+
+                const text = localizedValue(item.content);
+                if (!text) return;
+
+                const textItem = document.createElement("article");
+                textItem.className = "realizationTextItem";
+
+                registerLanguageUpdater(textItem, () => {
+
+                    Array.from(textItem.children).forEach(child => {
+
+                        if (!child.classList.contains("realizationMeta")) {
+                            child.remove();
+                        }
+
+                    });
+
+                    appendParagraphs(
+                        textItem,
+                        localizedValue(item.content)
+                    );
+
+                });
+
+                appendMetadata(textItem, item.metadata);
+
+                block.appendChild(textItem);
+
+            });
+
+        }
+
+        if (block.childNodes.length) {
+            page.appendChild(block);
+        }
+
+    });
+
+    if (!page.childNodes.length) {
+
+        const empty = document.createElement("p");
+        empty.className = "realizationEmpty";
+
+        registerLanguageUpdater(empty, () => {
+            empty.textContent = translations[currentLanguage].emptyRealization;
+        });
+
+        page.appendChild(empty);
+
+    }
+
+    contentText.replaceChildren(page);
+
+    contentText.scrollTop = resetScroll ? 0 : previousScroll;
+
+}
+
+/* =====================================================
+   OPEN REALIZATION — TROCA ANIMADA DE CONTEÚDO
+===================================================== */
+
+function openRealization(slug) {
+
+    const realization = realizationCatalog.find(
+        item => item.slug === slug
+    );
+
+    if (!realization) return;
+
+    contentRequestId++;
+
+    finishNetworkTransition();
+
+    /* Fade-out antes de trocar a realização */
+
+    transitionRealizationView(() => {
+
+        activeRealizationSlug = slug;
+
+        contentWindow.classList.remove(
+            "plain",
+            "network",
+            "realizationCatalog",
+            "loading"
+        );
+
+        contentWindow.classList.add(
+            "realization",
+            "open"
+        );
+
+        contentWindow.dataset.section = "realizacao-" + slug;
+        contentWindow.dataset.realizationSlug = slug;
+
+        contentWindow.style.removeProperty("--content-fit-scale");
+
+        contentText.replaceChildren();
+        contentText.scrollTop = 0;
+
+        /* Dropdown somente no desktop */
+
+        if (isMobileRealizations()) {
+            setRealizationsDropdown(false);
+        } else {
+            setRealizationsDropdown(true);
+        }
+
+        renderActiveRealization(true);
+
+        contentWindow.classList.remove("loading");
+
+        /* Fade-in padrão do site */
+        revealContent();
+
+        });
+
+}
+
+
+/* =====================================================
+   LOGO — RETORNAR À HOME
+===================================================== */
+
+headerImage.addEventListener("click", () => {
+
+    setRealizationsDropdown(false);
+
+    ++contentTransitionId;
+
+    closeContent(() => {
+        startHomeAnimation();
+    });
+
+});
+
+
+/* =====================================================
+   ABOUT AND NETWORK
+===================================================== */
+
+menuItems.forEach(item => {
+
+    item.addEventListener("click", () => {
+
+        const section = item.dataset.content;
+
+        setRealizationsDropdown(false);
+
+        openPlainContent(
+            section,
+            getContentPath(section)
+        );
+
+    });
+
+});
+
+
+/* =====================================================
+   REALIZAÇÕES — ALTERNÂNCIA ENTRE GALERIA E DROPDOWN
+===================================================== */
+
+realizationsToggle.addEventListener("click", () => {
+
+    const isMobile = isMobileRealizations();
+
+    const dropdown = document.getElementById("realizationsDropdown");
+
+    const dropdownIsOpen =
+        dropdown && dropdown.classList.contains("open");
+
+    const realizationIsOpen =
+        contentWindow.classList.contains("open") &&
+        contentWindow.classList.contains("realization");
+
+    const catalogIsOpen =
+        contentWindow.classList.contains("open") &&
+        contentWindow.classList.contains("realizationCatalog");
+
+
+    /* =================================================
+       CELULAR — GALERIA E PÁGINA, SEM DROPDOWN
+    ================================================= */
+
+    if (isMobile) {
+
+        if (realizationIsOpen) {
+            showRealizationCatalog();
+            return;
+        }
+
+        if (catalogIsOpen) {
+            return;
+        }
+
+        openRealizationCatalog();
+
+        return;
+    }
+
+
+    /* =================================================
+       DESKTOP — DROPDOWN ABERTO
+    ================================================= */
+
+    if (dropdownIsOpen) {
+
+        showRealizationCatalog();
+
+        return;
+    }
+
+
+    /* =================================================
+       DESKTOP — REALIZAÇÃO ABERTA
+    ================================================= */
+
+    if (realizationIsOpen) {
+
+        setRealizationsDropdown(true);
+
+        return;
+    }
+
+
+    /* =================================================
+       DESKTOP — GALERIA JÁ ABERTA
+    ================================================= */
+
+    if (catalogIsOpen) {
+        return;
+    }
+
+
+    /* =================================================
+       DESKTOP — NENHUM CONTEÚDO ABERTO
+    ================================================= */
+
+    openRealizationCatalog();
+
+});
+
+
+/* =====================================================
+   CLOSE WITH ESCAPE
+===================================================== */
+
+document.addEventListener("keydown", event => {
+
+    if (event.key === "Escape") {
+
+        const isContentOpen =
+            contentWindow.classList.contains("open");
+
+        if (isContentOpen) {
+
+            closeContent(() => {
+                startHomeAnimation();
+            });
+
+        }
+
+
+    }
+
+});
+
+
+/* =====================================================
+   INICIALIZAÇÃO
+===================================================== */
+
+loadRealizationCatalog();
+runOpeningScene();
+
+
+</script>
+
+</body>
+</html>

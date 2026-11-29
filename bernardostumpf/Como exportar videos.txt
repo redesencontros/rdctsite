@@ -1,0 +1,16 @@
+1. Exporte pelo Premiere
+Use:
+- Formato: H.264
+- Perfil: Main
+- Nível: 4.1
+- Áudio: AAC, 44.1 kHz, estéreo
+- Extensão: .mp4
+Salve o arquivo normalmente.
+
+2. Chat GPT fragmentar para fMP4
+
+Vou enviar vídeos exportados pelo Premiere para fragmentação em MP4 (fMP4), sem recodificação e sem perda de qualidade, para usar na página do Bernardo Stumpf.
+
+Quero que você converta para o mesmo padrão do vídeo videonikdb-fragmented.mp4 que preparamos anteriormente, preservando vídeo e áudio e mantendo a compatibilidade com o sistema de loop contínuo implementado no site.
+
+Depois, devolva os arquivos prontos para colocar na pasta conteudos

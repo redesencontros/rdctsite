@@ -1,0 +1,3309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>bernardo stumpf</title>
+
+<style>
+
+/* =====================================================
+   RESET
+===================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #f5f5f5;
+    font-family: sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* =====================================================
+   TYPOGRAPHY
+===================================================== */
+
+@font-face {
+    font-family: "MyFont";
+    src: url("https://redesencontros.github.io/rdctsite/ativos/fontes/jost.woff2") format("woff2");
+    font-weight: 370;
+    font-style: normal;
+}
+
+/* =====================================================
+   ORGANIC MESH — BACKGROUND
+===================================================== */
+
+#backgroundGame {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background: transparent;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+#gameCanvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* =====================================================
+   TYPOGRAPHY SHARED
+===================================================== */
+
+#mainMenu,
+#backHome,
+#backHomeMobile,
+#emailContact,
+#contentWindow {
+    font-family: MyFont, sans-serif;
+    font-weight: 370;
+    color: #1A1A1A;
+}
+
+/* =====================================================
+   HEADER E LINKS DE NAVEGAÇÃO
+===================================================== */
+
+#mainMenu {
+    position: fixed;
+    top: 5vh;
+    left: 30px;
+    z-index: 20;
+    display: block;
+    width: max-content;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+#menuName {
+    font-weight: bold;
+    white-space: nowrap;
+    cursor: default;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+#menuName.intro-visible {
+    opacity: 1;
+}
+
+.menuItem {
+    position: fixed;
+    left: 30px;
+    z-index: 20;
+    color: #1A1A1A;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    text-transform: uppercase;
+    font-family: MyFont, sans-serif;
+    font-weight: 370;
+    font-size: 16px;
+    line-height: 1.4;
+    opacity: 0;
+    transition: opacity 0.6s ease, color 0.2s ease;
+}
+
+.menuItem.intro-visible { opacity: 1; }
+.menuItem:hover { color: #888; }
+
+#menuCurriculo { bottom: calc(3vh + 70px); }
+#menuPortfolio { bottom: calc(3vh + 45px); }
+
+/* =====================================================
+   JANELAS INDEPENDENTES DE CONTEÚDO
+===================================================== */
+
+.contentWindow {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+
+    display: block;
+    width: 100vw;
+    height: 75vh;
+
+    overflow: hidden;
+    overscroll-behavior: none;
+
+    font-family: MyFont, sans-serif;
+    font-weight: 370;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #1A1A1A;
+    text-align: left;
+
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s linear 0.6s;
+}
+
+.contentWindow.open {
+    visibility: visible;
+    pointer-events: auto;
+    transition: visibility 0s;
+}
+
+/* =====================================================
+   IFRAME — LIMITADOR LATERAL DESKTOP
+===================================================== */
+
+@media (min-width: 801px) {
+
+    #documentWindow {
+        left: calc(180px + (100vw - 180px) / 2);
+        width: min(1000px, calc(100vw - 220px));
+        max-width: none;
+        transform: translate(-50%, -50%);
+    }
+
+}
+
+/* =====================================================
+   CAMADAS DE CONTEÚDO
+===================================================== */
+
+#randomLayer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+
+#randomLayer.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.6s ease;
+}
+
+#documentWindow {
+    mix-blend-mode: darken;
+}
+
+#documentFrameWrap {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    display: block;
+    width: 100%;
+    max-width: 800px;
+    height: 75vh;
+    background: transparent;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+
+#documentFrameWrap.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.6s ease;
+}
+
+.documentFrame {
+    display: block;
+    width: 800px;
+    height: 100%;
+    max-width: none;
+    border: none;
+    background: transparent;
+    transform-origin: top left;
+}
+/* =====================================================
+   CONTROLES DE ZOOM DO IFRAME
+===================================================== */
+
+#documentGestureLayer {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: transparent;
+    pointer-events: none;
+}
+
+#documentGestureLayer.active {
+    pointer-events: auto;
+    touch-action: none;
+}
+
+#documentZoomControls {
+    display: none;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 3;
+    gap: 8px;
+}
+
+#documentZoomControls button {
+    border: 1px solid rgba(26,26,26,0.35);
+    border-radius: 20px;
+    padding: 6px 11px;
+    background: rgba(245,245,245,0.9);
+    color: #1A1A1A;
+    font-family: MyFont, sans-serif;
+    font-size: 12px;
+    font-weight: 370;
+    cursor: pointer;
+}
+/* =====================================================
+   BOTTOM LINKS — DESKTOP ORIGINAL
+===================================================== */
+
+#backHome,
+#emailContact {
+    position: fixed;
+    bottom: 3vh;
+    z-index: 20;
+
+    color: #1A1A1A;
+    font-size: 16px;
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: color 0.2s ease;
+}
+
+#backHome {
+    left: 30px;
+}
+
+#emailContact {
+    right: 30px;
+    text-align: right;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+#backHome:hover,
+#emailContact:hover {
+    color: #888888;
+}
+
+#emailContact a {
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+/* =====================================================
+   BOTÃO PULSANTE
+===================================================== */
+
+#gameButton {
+    position: absolute;
+    top: 34px;
+    left: 50%;
+    bottom: auto;
+    transform: translateX(-50%);
+    z-index: 15;
+    width: 57px;
+    height: 57px;
+    padding: 0;
+    border: 1px solid rgba(26,26,26,0.55);
+    border-radius: 50%;
+    background: transparent;
+    color: #1A1A1A;
+    cursor: pointer;
+    opacity: 0;
+    visibility: visible;
+    pointer-events: none;
+    transition: opacity 0.6s ease, color 0.2s ease;
+}
+
+#gameButton .gamePulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #560000;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    animation: none;
+    pointer-events: none;
+}
+
+@keyframes gamePulse {
+    0% { opacity: 0.45; transform: translate(-50%, -50%) scale(0); }
+    10% { opacity: 1; transform: translate(-50%, -50%) scale(2); }
+    100% { opacity: 0.45; transform: translate(-50%, -50%) scale(0); }
+}
+
+#gameButton.pulse-ready .gamePulse {
+    animation: gamePulse 1s ease-out infinite;
+}
+
+#gameButton:hover:not(.is-fading),
+#gameButton:active {
+    color: #888;
+}
+
+#gameButton.is-fading {
+    opacity: 0;
+    pointer-events: none;
+}
+
+#gameButton.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#gameButton.is-visible:not(.pulse-ready) {
+    pointer-events: none;
+}
+
+#gameButton:disabled {
+    cursor: wait;
+}
+
+/* =====================================================
+   CONTEÚDO SORTEADO
+===================================================== */
+
+#randomWindow.randomContent {
+    width: min(900px, 86vw);
+    height: 62vh;
+    max-height: 62vh;
+    overflow: hidden;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+#randomWindow.randomContent.open {
+    display: flex;
+}
+
+.randomMedia {
+    display: block;
+    max-width: 100%;
+    max-height: 58vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    margin: auto;
+}
+
+.randomVideo {
+    display: block;
+    max-width: 100%;
+    max-height: 58vh;
+    width: auto;
+    height: auto;
+    margin: auto;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    clip-path: inset(1px 0 1px 0);
+}
+
+.randomText {
+    width: 100%;
+    max-width: 800px;
+    margin: auto;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    line-height: 1.4;
+    font-family: MyFont, sans-serif;
+    font-size: 1.1em;
+    text-align: center;
+}
+
+.randomText a {
+    color: inherit;
+    text-decoration: underline;
+}
+
+.randomEmbed {
+    width: 100%;
+    height: 100%;
+    min-height: 300px;
+    border: none;
+    background: transparent;
+}
+
+.randomAudioMessage {
+    font-family: MyFont, sans-serif;
+    font-size: 16px;
+    text-align: center;
+}
+
+#gameStatus {
+    position: fixed;
+    left: 50%;
+    bottom: calc(11vh + 88px);
+    transform: translateX(-50%);
+    z-index: 15;
+    font-family: MyFont, sans-serif;
+    font-size: 12px;
+    color: #888;
+    text-align: center;
+    pointer-events: none;
+    white-space: nowrap;
+    display: none;
+}
+
+/* =====================================================
+   CONTROLES SECUNDÁRIOS — DESKTOP ORIGINAL
+===================================================== */
+
+#gameControls {
+    position: absolute;
+    top: 99px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+}
+
+#gameControls.intro-visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+#gameControls button {
+    width: 23px;
+    height: 23px;
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: none;
+    background: transparent;
+    color: #1A1A1A;
+
+    font-family: MyFont, sans-serif;
+    font-size: 22px;
+    font-weight: 370;
+    line-height: 1;
+
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+/* Ícones do som */
+
+#soundToggleButton .soundIcon {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#soundToggleButton .soundOff {
+    display: none;
+}
+
+#soundToggleButton.is-muted .soundOn {
+    display: none;
+}
+
+#soundToggleButton.is-muted .soundOff {
+    display: block;
+}
+
+/* =====================================================
+   NOVO BOTÃO DE VOLTAR — EXCLUSIVO MOBILE
+   Não reutiliza nem altera o #backHome do desktop.
+===================================================== */
+
+#backHomeMobile {
+    display: none;
+    text-decoration: none;
+    color: #1A1A1A;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    transition: color 0.2s ease;
+}
+
+#backHomeMobile svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* =====================================================
+   SEQUÊNCIA DE ABERTURA
+===================================================== */
+
+#backgroundGame {
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+#backgroundGame.intro-visible {
+    opacity: 1;
+}
+
+#backHome,
+#emailContact {
+    opacity: 0;
+    transition: opacity 0.6s ease, color 0.2s ease;
+}
+
+#backHome.intro-visible,
+#emailContact.intro-visible {
+    opacity: 1;
+}
+
+/* =====================================================
+   TRANSIÇÃO DE PÁGINA
+===================================================== */
+
+#pageTransition {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    background: #f5f5f5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+}
+
+#pageTransition.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* =====================================================
+   MOBILE — TODAS AS ALTERAÇÕES DE LAYOUT
+   Desktop acima permanece independente.
+===================================================== */
+
+@media (max-width: 800px) {
+
+    /* HEADER */
+
+    #mainMenu {
+        top: 35px;
+        left: 20px;
+        font-size: 15px;
+    }
+
+    #menuName {
+        font-size: 15px;
+    }
+
+    /* CURRÍCULO E PORTFÓLIO NO LADO OPOSTO */
+
+    .menuItem {
+        left: auto;
+        right: 20px;
+        font-size: 15px;
+        text-align: right;
+    }
+
+    #menuCurriculo {
+        top: 35px;
+        bottom: auto;
+    }
+
+    #menuPortfolio {
+        top: 57px;
+        bottom: auto;
+    }
+
+        /* =================================================
+       JANELAS — ÁREA ÚTIL MOBILE
+    ================================================= */
+
+    #randomWindow.contentWindow,
+    #documentWindow.contentWindow {
+        position: fixed;
+
+        top: 15vh;
+        bottom: 27vh;
+
+        left: 3vw;
+        right: 3vw;
+
+        width: auto;
+        height: auto;
+        max-height: none;
+
+        transform: none;
+        box-sizing: border-box;
+
+        overflow: hidden;
+    }
+
+
+    /* =================================================
+       IFRAME
+    ================================================= */
+
+    #documentFrameWrap {
+        position: absolute;
+
+        top: 0;
+        bottom: 0;
+
+        left: 0;
+        transform: none;
+
+        width: 100%;
+        max-width: 800px;
+        height: auto;
+
+        margin: 0 auto;
+    }
+
+    .documentFrame {
+        height: 100%;
+    }
+
+
+    /* =================================================
+       JANELA DE CONTEÚDOS SORTEADOS
+    ================================================= */
+
+    #randomWindow.randomContent {
+        width: auto;
+        height: auto;
+        max-height: none;
+
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    #randomLayer {
+        position: absolute;
+        inset: 0;
+        overflow: auto;
+    }
+
+    .randomMedia,
+    .randomVideo {
+        max-width: 100%;
+        max-height: 100%;
+        object-fit: contain;
+    }
+
+    .randomEmbed {
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+    }
+
+    /* BOTÃO DE SORTEIO — ABAIXO DA JANELA */
+
+    #gameButton {
+        position: fixed;
+        top: auto;
+        left: 50%;
+        bottom: 16vh;
+        transform: translateX(-50%);
+        width: 48px;
+        height: 48px;
+    }
+
+    /* CONTROLES — X, SOM E NOVO VOLTAR */
+
+    #gameControls {
+        position: fixed;
+        top: auto;
+        left: 50%;
+        bottom: 8vh;
+        transform: translateX(-50%);
+
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 30px;
+
+        width: max-content;
+    }
+
+    #gameControls button {
+        width: 32px;
+        height: 32px;
+        font-size: 25px;
+    }
+
+    #soundToggleButton .soundIcon {
+        width: 21px;
+        height: 21px;
+    }
+
+    /* BOTÃO ORIGINAL: OCULTO SOMENTE NO MOBILE */
+
+    #backHome {
+        display: none;
+    }
+
+    /* NOVO BOTÃO: SETA CURVA, SOMENTE NO MOBILE */
+
+    #backHomeMobile {
+        display: flex;
+        position: static;
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    /* EMAIL CENTRALIZADO NA BASE */
+
+    #emailContact {
+        top: auto;
+        right: auto;
+        bottom: 3vh;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 13px;
+        text-align: center;
+    }
+    #gameControls button:hover,
+#gameControls button:active,
+#backHomeMobile:hover,
+#backHomeMobile:active {
+    color: #1A1A1A;
+}
+/* ZOOM E DESLOCAMENTO DOS CONTEÚDOS SORTEADOS */
+
+#randomLayer.randomZoomActive {
+    touch-action: none;
+    overflow: hidden;
+}
+
+#randomLayer.randomZoomActive > * {
+    transform-origin: center center;
+    will-change: transform;
+}
+
+/* ZOOM MANUAL DO CURRÍCULO E PORTFÓLIO */
+
+#documentGestureLayer {
+    display: block;
+}
+
+#documentZoomControls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+#documentZoomReset {
+    display: none;
+}
+
+#documentZoomControls.zoom-active #documentZoomReset {
+    display: block;
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="pageTransition"></div>
+
+<!-- =================================================
+     BACKGROUND GAME
+================================================== -->
+
+<div id="backgroundGame">
+    <canvas id="gameCanvas"></canvas>
+</div>
+
+<!-- =================================================
+     MAIN MENU
+================================================== -->
+
+<nav id="mainMenu">
+
+    <div id="menuName">
+        bernardo stumpf
+    </div>
+
+    <button
+        id="gameButton"
+        type="button"
+        aria-label="Sortear conteúdo"
+    ><span class="gamePulse" aria-hidden="true"></span></button>
+
+    <div id="gameControls">
+
+        <button id="closeContentButton" type="button" aria-label="Fechar conteúdo">
+            ×
+        </button>
+
+        <button id="soundToggleButton" type="button" aria-label="Desligar som">
+            <svg class="soundIcon soundOn" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+                <path d="M18.5 5.5a9 9 0 0 1 0 13"/>
+            </svg>
+
+            <svg class="soundIcon soundOff" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M11 5 6 9H3v6h3l5 4V5Z"/>
+                <path d="m16 9 5 6"/>
+                <path d="m21 9-5 6"/>
+            </svg>
+        </button>
+
+        <!-- NOVO BOTÃO MOBILE: ELEMENTO INDEPENDENTE DO VOLTAR DESKTOP -->
+
+        <a id="backHomeMobile" href="https://rdct.me/" aria-label="Voltar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 14 4 9l5-5"/>
+                <path d="M4 9h9a6 6 0 0 1 0 12h-2"/>
+            </svg>
+        </a>
+
+    </div>
+
+    <div id="menuCurriculo" class="menuItem" data-section="curriculo">
+        Currículo
+    </div>
+
+    <div id="menuPortfolio" class="menuItem" data-section="portfolio">
+        Portfólio
+    </div>
+
+</nav>
+
+<div id="gameStatus">carregando conteúdos...</div>
+
+<!-- JANELA DO SORTEIO -->
+
+<div id="randomWindow" class="contentWindow">
+    <div id="randomLayer"></div>
+</div>
+
+<!-- JANELA DOS DOCUMENTOS -->
+
+<div id="documentWindow" class="contentWindow">
+    <div id="documentFrameWrap">
+        <iframe
+    id="documentFrame"
+    class="documentFrame"
+    title="Documento de bernardo stumpf"
+></iframe>
+
+<div id="documentGestureLayer"></div>
+
+<div id="documentZoomControls">
+    <button id="documentZoomToggle" type="button">
+        ampliar / mover
+    </button>
+
+    <button id="documentZoomReset" type="button">
+        recentralizar
+    </button>
+</div>
+    </div>
+</div>
+
+<!-- =================================================
+     BOTTOM LINKS
+================================================== -->
+
+<!-- VOLTAR ORIGINAL DO DESKTOP: MANTIDO SEPARADO -->
+
+<a id="backHome" href="https://rdct.me/">
+    Voltar
+</a>
+
+<div id="emailContact">
+    <a href="mailto:bernardostumpf@yahoo.com">
+        bernardostumpf@yahoo.com
+    </a>
+</div>
+
+<!-- =================================================
+     ORGANIC MESH
+================================================== -->
+
+<script>
+
+(() => {
+
+const isMobile = window.matchMedia("(max-width: 800px)").matches;
+
+const config = {
+    particleCount: isMobile ? 100 : 100,
+    size: 0.6,
+
+    minLineLength: isMobile ? 5 : 3,
+    shortRange: isMobile ? 18 : 10,
+    mediumRange: isMobile ? 65 : 100,
+    maxLineLength: isMobile ? 120 : 500,
+
+    repulsionRadius: 65,
+    repulsionStrength: 0.0008,
+
+    shortConnections: isMobile ? 0.8 : 0.48,
+    mediumConnections: isMobile ? 0.2 : 0.34,
+    longConnections: isMobile ? 0 : 0.18,
+
+    minConnections: isMobile ? 1 : 2,
+    maxConnections: isMobile ? 3 : 10,
+
+    speed: 0.3,
+    movement: 0.065,
+    chaos: 0.8,
+
+    springStrength: 0.00000005,
+    springVariation: 0.0000055,
+    deformationStrength: 0.0005,
+
+    stretchAmount: 150,
+    twistAmount: 500,
+    waveAmount: 200,
+    cohesion: 0.01,
+
+    lineWidth: isMobile ? 0.3 : 0.2,
+    lineColor: isMobile
+        ? "rgba(45,45,45,0.25)"
+        : "rgba(45,45,45,0.25)",
+
+    background: "transparent",
+
+    repulsionCellSize: 100,
+    connectionCellSize: 100,
+
+    connectionUpdateInterval: 60,
+
+    shortCandidates: isMobile ? 5 : 8,
+    mediumCandidates: isMobile ? 5 : 12,
+    longCandidates: isMobile ? 0 : 32
+};
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d", { alpha: true });
+
+let width, height, dpr;
+
+function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+
+    canvas.width = width * dpr;
+    canvas.height = height * dpr;
+
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+}
+
+resize();
+
+let points = [];
+let edges = [];
+let time = 0;
+let frame = 0;
+let scale = 1;
+let centers = [];
+let originalCenterX = 0;
+let originalCenterY = 0;
+
+function random(min, max) {
+    return min + Math.random() * (max - min);
+}
+
+function gaussian() {
+    const u = Math.max(Math.random(), 0.0001);
+    const v = Math.random();
+
+    return Math.sqrt(-2 * Math.log(u)) *
+           Math.cos(2 * Math.PI * v);
+}
+
+function createSpatialGrid(cellSize) {
+    const grid = new Map();
+
+    for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const gx = Math.floor(p.x / cellSize);
+        const gy = Math.floor(p.y / cellSize);
+        const key = gx + "," + gy;
+
+        let cell = grid.get(key);
+
+        if (!cell) {
+            cell = [];
+            grid.set(key, cell);
+        }
+
+        cell.push(i);
+    }
+
+    return grid;
+}
+
+function getGridCell(grid, x, y) {
+    return grid.get(x + "," + y) || [];
+}
+
+function reservoirSample(items, limit) {
+    if (items.length <= limit) return items.slice();
+
+    const result = items.slice(0, limit);
+
+    for (let i = limit; i < items.length; i++) {
+        const j = Math.floor(Math.random() * (i + 1));
+
+        if (j < limit) result[j] = items[i];
+    }
+
+    return result;
+}
+
+function createCenters() {
+    centers = [
+        { x: -0.22, y: -0.08, phase: 0.4, radius: 0.19 },
+        { x: 0.02, y: 0.12, phase: 2.7, radius: 0.17 },
+        { x: 0.23, y: -0.12, phase: 4.8, radius: 0.20 }
+    ];
+}
+
+function getCenterPosition(index) {
+    const c = centers[index];
+    const t = time * 0.00018;
+
+    return {
+        x: width / 2 +
+           (c.x + Math.sin(t + c.phase) * 0.075) * scale,
+        y: height / 2 +
+           (c.y + Math.cos(t * 0.8 + c.phase) * 0.085) * scale
+    };
+}
+
+function createMesh() {
+    points = [];
+    edges = [];
+
+    scale = Math.min(width, height) * config.size;
+    createCenters();
+
+    for (let i = 0; i < config.particleCount; i++) {
+        let x, y, region;
+        const r = Math.random();
+
+        if (r < 0.72) {
+            region = Math.floor(Math.random() * 3);
+            const c = centers[region];
+
+            x = width / 2 +
+                c.x * scale +
+                gaussian() * c.radius * scale;
+
+            y = height / 2 +
+                c.y * scale +
+                gaussian() * c.radius * scale;
+        } else {
+            region = Math.floor(Math.random() * 2);
+
+            const a = centers[region];
+            const b = centers[region + 1];
+            const mix = Math.random();
+
+            x = width / 2 +
+                (a.x + (b.x - a.x) * mix) * scale +
+                gaussian() * scale * 0.07;
+
+            y = height / 2 +
+                (a.y + (b.y - a.y) * mix) * scale +
+                gaussian() * scale * 0.07;
+
+            region = -1;
+        }
+
+        points.push({
+            x,
+            y,
+            vx: random(-0.3, 0.3),
+            vy: random(-0.3, 0.3),
+            homeX: x,
+            homeY: y,
+            region,
+            phase: random(0, Math.PI * 2),
+            noise: random(0, 100),
+            deformation: random(0.75, 1.25)
+        });
+    }
+
+    originalCenterX = points.reduce(
+        (sum, p) => sum + p.x, 0
+    ) / points.length;
+
+    originalCenterY = points.reduce(
+        (sum, p) => sum + p.y, 0
+    ) / points.length;
+
+    createConnections();
+}
+
+function getDeformedPosition(p) {
+    const t = time * 0.00022;
+
+    const ox = p.homeX - originalCenterX;
+    const oy = p.homeY - originalCenterY;
+
+    const stretchX =
+        1 + Math.sin(t * 0.65) * config.stretchAmount;
+
+    const stretchY =
+        1 + Math.cos(t * 0.53 + 1.7) *
+        config.stretchAmount * 0.55;
+
+    let x = ox * stretchX * p.deformation;
+    let y = oy * stretchY * p.deformation;
+
+    const twist =
+        Math.sin(oy * 0.003 + t * 1.1) *
+        config.twistAmount;
+
+    x += oy * twist;
+
+    y += Math.sin(ox * 0.0035 - t * 0.8) *
+         config.twistAmount * 65;
+
+    const wave1 =
+        Math.sin(ox * 0.004 - t * 1.5 + p.phase);
+
+    const wave2 =
+        Math.cos(oy * 0.005 + t * 1.2 + p.noise);
+
+    x += wave2 * config.waveAmount * 110;
+    y += wave1 * config.waveAmount * 110;
+
+    const angle =
+        Math.sin(t * 0.48) * 0.55 +
+        Math.sin(t * 0.19 + 2) * 0.32;
+
+    const cos = Math.cos(angle);
+    const sin = Math.sin(angle);
+
+    const rx = x * cos - y * sin;
+    const ry = x * sin + y * cos;
+
+    return {
+        x: originalCenterX + rx,
+        y: originalCenterY + ry
+    };
+}
+
+function updatePoints() {
+    const t = time * 0.001;
+
+    let cx = 0;
+    let cy = 0;
+
+    for (let i = 0; i < points.length; i++) {
+        cx += points[i].x;
+        cy += points[i].y;
+    }
+
+    cx /= points.length;
+    cy /= points.length;
+
+    for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+        const phase = t + p.phase;
+
+        let fx = 0;
+        let fy = 0;
+
+        fx += Math.sin(phase * 1.3 + p.noise) *
+              config.movement;
+
+        fy += Math.cos(phase * 1.1 + p.phase) *
+              config.movement;
+
+        fx += Math.sin(phase * 2.3 + p.noise) *
+              config.chaos;
+
+        fy += Math.cos(phase * 1.9 + p.phase) *
+              config.chaos;
+
+        const target = getDeformedPosition(p);
+
+        fx += (target.x - p.x) *
+              config.deformationStrength;
+
+        fy += (target.y - p.y) *
+              config.deformationStrength;
+
+        if (p.region >= 0) {
+            const c = getCenterPosition(p.region);
+
+            fx += (c.x - p.x) * 0.000055;
+            fy += (c.y - p.y) * 0.000055;
+        }
+
+        fx += (cx - p.x) * config.cohesion;
+        fy += (cy - p.y) * config.cohesion;
+
+        fx += random(-0.012, 0.012);
+        fy += random(-0.012, 0.012);
+
+        p.vx += fx;
+        p.vy += fy;
+    }
+
+    const grid = createSpatialGrid(config.repulsionCellSize);
+    const cellSize = config.repulsionCellSize;
+    const radius = config.repulsionRadius;
+    const radiusSq = radius * radius;
+
+    for (let i = 0; i < points.length; i++) {
+        const a = points[i];
+
+        const gx = Math.floor(a.x / cellSize);
+        const gy = Math.floor(a.y / cellSize);
+        const range = Math.ceil(radius / cellSize);
+
+        for (let ox = -range; ox <= range; ox++) {
+            for (let oy = -range; oy <= range; oy++) {
+                const neighbors = getGridCell(
+                    grid,
+                    gx + ox,
+                    gy + oy
+                );
+
+                for (let k = 0; k < neighbors.length; k++) {
+                    const j = neighbors[k];
+
+                    if (j <= i) continue;
+
+                    const b = points[j];
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const distanceSq = dx * dx + dy * dy;
+
+                    if (distanceSq < 0.001 || distanceSq >= radiusSq) {
+                        continue;
+                    }
+
+                    const distance = Math.sqrt(distanceSq);
+                    let force = 0;
+
+                    if (distance < 13) {
+                        force += (13 - distance) * 0.009;
+                    }
+
+                    const falloff = 1 - distance / radius;
+
+                    force +=
+                        falloff * falloff *
+                        config.repulsionStrength;
+
+                    const fx = dx / distance * force;
+                    const fy = dy / distance * force;
+
+                    a.vx -= fx;
+                    a.vy -= fy;
+
+                    b.vx += fx;
+                    b.vy += fy;
+                }
+            }
+        }
+    }
+
+    for (let i = 0; i < points.length; i++) {
+        const p = points[i];
+
+        p.vx *= 0.992;
+        p.vy *= 0.992;
+
+        const velocity = Math.hypot(p.vx, p.vy);
+
+        if (velocity > config.speed) {
+            p.vx = p.vx / velocity * config.speed;
+            p.vy = p.vy / velocity * config.speed;
+        }
+
+        p.x += p.vx;
+        p.y += p.vy;
+    }
+}
+
+function chooseConnectionRange() {
+    const r = Math.random();
+
+    if (r < config.shortConnections) {
+        return random(config.minLineLength, config.shortRange);
+    }
+
+    if (
+        r <
+        config.shortConnections +
+        config.mediumConnections
+    ) {
+        return random(config.shortRange, config.mediumRange);
+    }
+
+    return random(config.mediumRange, config.maxLineLength);
+}
+
+function addCandidate(
+    candidates,
+    candidateMap,
+    i,
+    j,
+    distance,
+    previous
+) {
+    if (i === j) return;
+
+    const a = Math.min(i, j);
+    const b = Math.max(i, j);
+    const key = a + "-" + b;
+
+    if (candidateMap.has(key)) return;
+
+    const old = previous.get(key);
+    const desiredRange = chooseConnectionRange();
+
+    const scalePreference =
+        Math.exp(
+            -Math.abs(distance - desiredRange) / 45
+        );
+
+    const candidate = {
+        a,
+        b,
+        distance,
+        restLength: old ? old.restLength : distance,
+        phase: old ? old.phase : random(0, Math.PI * 2),
+        score:
+            Math.random() * scalePreference +
+            (old ? 1.2 : 0)
+    };
+
+    candidateMap.set(key, true);
+    candidates.push(candidate);
+}
+
+function createConnections() {
+    const candidates = [];
+    const candidateMap = new Map();
+    const previous = new Map();
+
+    for (let i = 0; i < edges.length; i++) {
+        const edge = edges[i];
+
+        previous.set(
+            edge.a + "-" + edge.b,
+            edge
+        );
+    }
+
+    const cellSize = config.connectionCellSize;
+    const grid = createSpatialGrid(cellSize);
+
+    for (let i = 0; i < points.length; i++) {
+        const a = points[i];
+
+        const gx = Math.floor(a.x / cellSize);
+        const gy = Math.floor(a.y / cellSize);
+
+        const shortPool = [];
+        const mediumPool = [];
+
+        for (let ox = -1; ox <= 1; ox++) {
+            for (let oy = -1; oy <= 1; oy++) {
+                const neighbors = getGridCell(
+                    grid,
+                    gx + ox,
+                    gy + oy
+                );
+
+                for (let k = 0; k < neighbors.length; k++) {
+                    const j = neighbors[k];
+
+                    if (j <= i) continue;
+
+                    const b = points[j];
+                    const dx = b.x - a.x;
+                    const dy = b.y - a.y;
+                    const distanceSq = dx * dx + dy * dy;
+
+                    if (
+                        distanceSq <
+                        config.minLineLength *
+                        config.minLineLength
+                    ) continue;
+
+                    if (
+                        distanceSq >
+                        config.mediumRange *
+                        config.mediumRange
+                    ) continue;
+
+                    const distance = Math.sqrt(distanceSq);
+
+                    if (distance < config.shortRange) {
+                        shortPool.push({ j, distance });
+                    } else {
+                        mediumPool.push({ j, distance });
+                    }
+                }
+            }
+        }
+
+        const shortSample = reservoirSample(
+            shortPool,
+            config.shortCandidates
+        );
+
+        for (let k = 0; k < shortSample.length; k++) {
+            const candidate = shortSample[k];
+
+            addCandidate(
+                candidates,
+                candidateMap,
+                i,
+                candidate.j,
+                candidate.distance,
+                previous
+            );
+        }
+
+        const mediumSample = reservoirSample(
+            mediumPool,
+            config.mediumCandidates
+        );
+
+        for (let k = 0; k < mediumSample.length; k++) {
+            const candidate = mediumSample[k];
+
+            addCandidate(
+                candidates,
+                candidateMap,
+                i,
+                candidate.j,
+                candidate.distance,
+                previous
+            );
+        }
+    }
+
+    for (let i = 0; i < points.length; i++) {
+        const a = points[i];
+
+        for (let k = 0; k < config.longCandidates; k++) {
+            let j = Math.floor(
+                Math.random() * points.length
+            );
+
+            if (j === i) continue;
+
+            const b = points[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const distanceSq = dx * dx + dy * dy;
+
+            if (
+                distanceSq <=
+                config.mediumRange * config.mediumRange
+            ) continue;
+
+            if (
+                distanceSq >
+                config.maxLineLength * config.maxLineLength
+            ) continue;
+
+            addCandidate(
+                candidates,
+                candidateMap,
+                i,
+                j,
+                Math.sqrt(distanceSq),
+                previous
+            );
+        }
+    }
+
+    candidates.sort((a, b) => b.score - a.score);
+
+    const degree = new Array(points.length).fill(0);
+    const targetDegree = new Array(points.length);
+
+    for (let i = 0; i < points.length; i++) {
+        targetDegree[i] = Math.floor(
+            random(
+                config.minConnections,
+                config.maxConnections + 1
+            )
+        );
+    }
+
+    edges = [];
+
+    for (let i = 0; i < candidates.length; i++) {
+        const edge = candidates[i];
+
+        if (
+            degree[edge.a] >= targetDegree[edge.a] ||
+            degree[edge.b] >= targetDegree[edge.b]
+        ) continue;
+
+        if (
+            degree[edge.a] >= config.maxConnections ||
+            degree[edge.b] >= config.maxConnections
+        ) continue;
+
+        edges.push(edge);
+
+        degree[edge.a]++;
+        degree[edge.b]++;
+    }
+}
+
+function updateSprings() {
+    for (let i = 0; i < edges.length; i++) {
+        const edge = edges[i];
+
+        const a = points[edge.a];
+        const b = points[edge.b];
+
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const distance = Math.hypot(dx, dy);
+
+        if (distance < 0.001) continue;
+
+        const variation =
+            1 + Math.sin(
+                time * 0.00028 + edge.phase
+            ) * config.springVariation;
+
+        const target = edge.restLength * variation;
+
+        const force =
+            (distance - target) * config.springStrength;
+
+        const fx = dx / distance * force;
+        const fy = dy / distance * force;
+
+        a.vx += fx;
+        a.vy += fy;
+
+        b.vx -= fx;
+        b.vy -= fy;
+    }
+}
+
+function drawMesh() {
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.lineWidth = config.lineWidth;
+    ctx.strokeStyle = config.lineColor;
+    ctx.lineCap = "round";
+
+    ctx.beginPath();
+
+    const maxDistanceSq =
+        config.maxLineLength *
+        config.maxLineLength;
+
+    for (let i = 0; i < edges.length; i++) {
+        const edge = edges[i];
+
+        const a = points[edge.a];
+        const b = points[edge.b];
+
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+
+        if (
+            dx * dx + dy * dy >
+            maxDistanceSq
+        ) continue;
+
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+    }
+
+    ctx.stroke();
+}
+
+function animate(timestamp) {
+    time = timestamp;
+
+    updatePoints();
+    updateSprings();
+    drawMesh();
+
+    frame++;
+
+    requestAnimationFrame(animate);
+}
+
+createMesh();
+requestAnimationFrame(animate);
+
+window.addEventListener("resize", () => {
+    resize();
+    createMesh();
+});
+
+})();
+
+</script>
+
+<!-- =================================================
+     MENU AND CONTENT
+================================================== -->
+
+<script>
+
+/* =====================================================
+   MENU, DOCUMENTOS E JOGO DE SORTEIO
+===================================================== */
+
+const randomWindow = document.getElementById("randomWindow");
+const documentWindow = document.getElementById("documentWindow");
+const randomLayer = document.getElementById("randomLayer");
+const documentFrameWrap = document.getElementById("documentFrameWrap");
+const documentFrame = document.getElementById("documentFrame");
+const gameButton = document.getElementById("gameButton");
+const gameStatus = document.getElementById("gameStatus");
+const pageTransition = document.getElementById("pageTransition");
+
+const sectionItems = document.querySelectorAll(".menuItem[data-section]");
+
+const curriculumURL =
+    "https://docs.google.com/document/d/e/2PACX-1vTS1OYUMlFCzGvgsddqiGVi9nUt_ZqZG2aZbArTTmldwmwdSdFXiZVp0Z3YZQXMmVUwaSQe57r78GMv/pub?embedded=true";
+
+const portfolioURL =
+    "https://docs.google.com/document/d/e/2PACX-1vSVdDqITFGfC_bmcFBeMWz_RlUDwsDlTE0jA3YgPmMpIFVAm9v4Pwe_SpoQmJART2ZRHsuOXtEPNtE_/pub?embedded=true";
+
+const FADE_DURATION = 600;
+const PULSE_DURATION = 1000;
+const PULSE_PEAK = 100;
+
+const documentGestureLayer =
+    document.getElementById("documentGestureLayer");
+
+const documentZoomControls =
+    document.getElementById("documentZoomControls");
+
+const documentZoomToggle =
+    document.getElementById("documentZoomToggle");
+
+const documentZoomReset =
+    document.getElementById("documentZoomReset");
+
+let transitionBusy = false;
+let transitionToken = 0;
+let pageState = "intro";
+let currentRequest = 0;
+let currentDocumentURL = "";
+let catalogItems = [];
+let deck = [];
+let nextDeck = null;
+let currentIndex = 0;
+let lastDrawnItem = null;
+let currentAudio = null;
+let catalogLoaded = false;
+
+/* Pré-carregamento progressivo */
+const INITIAL_PRELOAD_COUNT = 3;
+const PRELOAD_INTERVAL_MS = 1200;
+
+const preloadedAssets = new Map();
+const preloadedText = new Map();
+
+let preloadQueue = [];
+let preloadCursor = 0;
+let preloadTimer = null;
+
+/* =====================================================
+   IFRAME — AJUSTE PROPORCIONAL E ZOOM MANUAL
+===================================================== */
+
+const DOCUMENT_BASE_WIDTH = 800;
+
+let documentFitScale = 1;
+let documentZoom = 1;
+let documentPanX = 0;
+let documentPanY = 0;
+
+let documentGestureStartDistance = 0;
+let documentGestureStartZoom = 1;
+let documentGestureLastX = 0;
+let documentGestureLastY = 0;
+
+function clampDocumentPan() {
+    const maxX = documentFrameWrap.clientWidth * (documentZoom - 1);
+    const maxY = documentFrameWrap.clientHeight * (documentZoom - 1);
+
+    documentPanX = Math.max(-maxX, Math.min(0, documentPanX));
+    documentPanY = Math.max(-maxY, Math.min(0, documentPanY));
+}
+
+function applyDocumentTransform() {
+    clampDocumentPan();
+
+    documentFrame.style.transform =
+        `translate(${documentPanX}px, ${documentPanY}px) ` +
+        `scale(${documentZoom}) scale(${documentFitScale})`;
+}
+
+function fitDocumentFrame() {
+    const availableWidth = documentFrameWrap.clientWidth;
+    const availableHeight = documentFrameWrap.clientHeight;
+
+    if (availableWidth <= 0 || availableHeight <= 0) return;
+
+    documentFitScale = Math.min(
+        1,
+        availableWidth / DOCUMENT_BASE_WIDTH
+    );
+
+    documentFrame.style.width = `${DOCUMENT_BASE_WIDTH}px`;
+
+    documentFrame.style.height =
+        `${availableHeight / documentFitScale}px`;
+
+    documentFrame.style.transformOrigin = "top left";
+
+    applyDocumentTransform();
+}
+
+function resetDocumentZoom() {
+    documentZoom = 1;
+    documentPanX = 0;
+    documentPanY = 0;
+
+    applyDocumentTransform();
+}
+
+function setDocumentZoomMode(active) {
+    documentGestureLayer.classList.toggle("active", active);
+    documentZoomControls.classList.toggle("zoom-active", active);
+
+    documentZoomToggle.textContent = active
+        ? "voltar"
+        : "ampliar / mover";
+
+    if (!active) {
+        resetDocumentZoom();
+    }
+}
+
+function getDocumentTouchDistance(touches) {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+
+    return Math.hypot(dx, dy);
+}
+
+documentZoomToggle.addEventListener("click", () => {
+    const active = documentGestureLayer.classList.contains("active");
+
+    setDocumentZoomMode(!active);
+});
+
+documentZoomReset.addEventListener("click", () => {
+    resetDocumentZoom();
+});
+
+documentGestureLayer.addEventListener("touchstart", event => {
+    if (!documentGestureLayer.classList.contains("active")) return;
+
+    if (event.touches.length === 2) {
+        documentGestureStartDistance =
+            getDocumentTouchDistance(event.touches);
+
+        documentGestureStartZoom = documentZoom;
+    }
+
+    if (event.touches.length === 1) {
+        documentGestureLastX = event.touches[0].clientX;
+        documentGestureLastY = event.touches[0].clientY;
+    }
+
+}, { passive: true });
+
+documentGestureLayer.addEventListener("touchmove", event => {
+    if (!documentGestureLayer.classList.contains("active")) return;
+
+    event.preventDefault();
+
+    if (event.touches.length === 2) {
+        const distance = getDocumentTouchDistance(event.touches);
+
+        if (documentGestureStartDistance > 0) {
+            documentZoom = Math.max(
+                1,
+                Math.min(
+                    4,
+                    documentGestureStartZoom *
+                    distance / documentGestureStartDistance
+                )
+            );
+
+            if (documentZoom === 1) {
+                documentPanX = 0;
+                documentPanY = 0;
+            }
+
+            applyDocumentTransform();
+        }
+
+    } else if (event.touches.length === 1 && documentZoom > 1) {
+        const touch = event.touches[0];
+
+        documentPanX += touch.clientX - documentGestureLastX;
+        documentPanY += touch.clientY - documentGestureLastY;
+
+        documentGestureLastX = touch.clientX;
+        documentGestureLastY = touch.clientY;
+
+        applyDocumentTransform();
+    }
+
+}, { passive: false });
+
+documentGestureLayer.addEventListener("touchend", event => {
+    documentGestureStartDistance = 0;
+
+    if (event.touches.length === 1) {
+        documentGestureLastX = event.touches[0].clientX;
+        documentGestureLastY = event.touches[0].clientY;
+    }
+});
+
+const documentFrameResizeObserver = new ResizeObserver(() => {
+    fitDocumentFrame();
+});
+
+documentFrameResizeObserver.observe(documentFrameWrap);
+window.addEventListener("resize", fitDocumentFrame);
+/* =====================================================
+   ZOOM E DESLOCAMENTO — CONTEÚDOS SORTEADOS NO MOBILE
+===================================================== */
+
+let randomZoom = 1;
+let randomPanX = 0;
+let randomPanY = 0;
+
+let gestureStartDistance = 0;
+let gestureStartZoom = 1;
+let gestureStartPanX = 0;
+let gestureStartPanY = 0;
+
+let gestureLastX = 0;
+let gestureLastY = 0;
+
+function getTouchDistance(touches) {
+    const dx = touches[0].clientX - touches[1].clientX;
+    const dy = touches[0].clientY - touches[1].clientY;
+
+    return Math.hypot(dx, dy);
+}
+
+function applyRandomZoom() {
+    const content = randomLayer.firstElementChild;
+    if (!content) return;
+
+    content.style.transform =
+        `translate(${randomPanX}px, ${randomPanY}px) scale(${randomZoom})`;
+}
+
+function resetRandomZoom() {
+    randomZoom = 1;
+    randomPanX = 0;
+    randomPanY = 0;
+
+    const content = randomLayer.firstElementChild;
+
+    if (content) {
+        content.style.transform = "";
+    }
+}
+
+randomLayer.addEventListener("touchstart", event => {
+    if (!randomLayer.classList.contains("randomZoomActive")) return;
+
+    if (event.touches.length === 2) {
+        gestureStartDistance = getTouchDistance(event.touches);
+        gestureStartZoom = randomZoom;
+    }
+
+    if (event.touches.length === 1 && randomZoom > 1) {
+        gestureLastX = event.touches[0].clientX;
+        gestureLastY = event.touches[0].clientY;
+
+        gestureStartPanX = randomPanX;
+        gestureStartPanY = randomPanY;
+    }
+
+}, { passive: true });
+
+randomLayer.addEventListener("touchmove", event => {
+    if (!randomLayer.classList.contains("randomZoomActive")) return;
+
+    if (event.touches.length === 2) {
+        event.preventDefault();
+
+        const distance = getTouchDistance(event.touches);
+
+        if (gestureStartDistance > 0) {
+            randomZoom = Math.max(
+                1,
+                Math.min(
+                    4,
+                    gestureStartZoom *
+                    distance / gestureStartDistance
+                )
+            );
+
+            if (randomZoom === 1) {
+                randomPanX = 0;
+                randomPanY = 0;
+            }
+
+            applyRandomZoom();
+        }
+
+    } else if (event.touches.length === 1 && randomZoom > 1) {
+        event.preventDefault();
+
+        const touch = event.touches[0];
+
+        randomPanX += touch.clientX - gestureLastX;
+        randomPanY += touch.clientY - gestureLastY;
+
+        gestureLastX = touch.clientX;
+        gestureLastY = touch.clientY;
+
+        applyRandomZoom();
+    }
+
+}, { passive: false });
+
+randomLayer.addEventListener("touchend", event => {
+    if (event.touches.length < 2) {
+        gestureStartDistance = 0;
+    }
+});
+function beginTransition() {
+    transitionToken += 1;
+    transitionBusy = true;
+    return transitionToken;
+}
+
+function ownsTransition(token) {
+    return token === transitionToken;
+}
+
+function finishTransition(token, finalState) {
+    if (!ownsTransition(token)) return;
+    pageState = finalState;
+    transitionBusy = false;
+}
+
+function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function nextFrame() {
+    return new Promise(resolve => requestAnimationFrame(resolve));
+}
+
+function waitForTransition(element, propertyName, fallbackDuration = FADE_DURATION) {
+    return new Promise(resolve => {
+        let finished = false;
+
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+            element.removeEventListener("transitionend", onEnd);
+            clearTimeout(fallback);
+            resolve();
+        };
+
+        const onEnd = event => {
+            if (
+                event.target === element &&
+                event.propertyName === propertyName
+            ) finish();
+        };
+
+        element.addEventListener("transitionend", onEnd);
+
+        const fallback = setTimeout(
+            finish,
+            fallbackDuration + 100
+        );
+    });
+}
+
+async function showGameButton() {
+    gameButton.classList.add("is-visible");
+    await waitForTransition(gameButton, "opacity");
+}
+
+function stopCurrentAudio() {
+    if (!currentAudio) return;
+
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+    currentAudio = null;
+}
+
+/* =====================================================
+   CONTROLES DE CONTEÚDO E SOM
+===================================================== */
+
+const closeContentButton = document.getElementById("closeContentButton");
+const soundToggleButton = document.getElementById("soundToggleButton");
+
+let pageSoundEnabled = true;
+
+closeContentButton.addEventListener("click", async () => {
+    if (transitionBusy) return;
+
+    if (pageState === "random") {
+        const token = beginTransition();
+
+        try {
+            await fadeOutLayer(randomLayer, "is-visible");
+
+            if (!ownsTransition(token)) return;
+
+            stopRandomMedia();
+            randomWindow.classList.remove("open");
+
+            finishTransition(token, "home");
+        } finally {
+            if (ownsTransition(token)) transitionBusy = false;
+        }
+
+    } else if (pageState === "document") {
+        const token = beginTransition();
+
+        try {
+            await fadeOutLayer(documentFrameWrap, "is-visible");
+
+            if (!ownsTransition(token)) return;
+
+            documentWindow.classList.remove("open");
+
+            finishTransition(token, "home");
+        } finally {
+            if (ownsTransition(token)) transitionBusy = false;
+        }
+    }
+});
+
+soundToggleButton.addEventListener("click", () => {
+    pageSoundEnabled = !pageSoundEnabled;
+
+    soundToggleButton.classList.toggle(
+        "is-muted",
+        !pageSoundEnabled
+    );
+
+    soundToggleButton.setAttribute(
+        "aria-label",
+        pageSoundEnabled ? "Desligar som" : "Ligar som"
+    );
+
+    randomLayer.querySelectorAll("video, audio").forEach(media => {
+        media.muted = !pageSoundEnabled;
+    });
+});
+
+/* =====================================================
+   VÍDEO — LOOP CONTÍNUO COM MEDIA SOURCE EXTENSIONS
+===================================================== */
+
+function readMP4Boxes(buffer) {
+    const view = new DataView(buffer);
+    const boxes = [];
+    let offset = 0;
+
+    while (offset + 8 <= buffer.byteLength) {
+        let size = view.getUint32(offset);
+
+        const type = String.fromCharCode(
+            view.getUint8(offset + 4),
+            view.getUint8(offset + 5),
+            view.getUint8(offset + 6),
+            view.getUint8(offset + 7)
+        );
+
+        let headerSize = 8;
+
+        if (size === 1) {
+            if (offset + 16 > buffer.byteLength) break;
+            size = Number(view.getBigUint64(offset + 8));
+            headerSize = 16;
+        } else if (size === 0) {
+            size = buffer.byteLength - offset;
+        }
+
+        if (
+            !Number.isFinite(size) ||
+            size < headerSize ||
+            offset + size > buffer.byteLength
+        ) {
+            break;
+        }
+
+        boxes.push({
+            type,
+            start: offset,
+            end: offset + size
+        });
+
+        offset += size;
+    }
+
+    return boxes;
+}
+
+function joinUint8Arrays(parts) {
+    const totalLength = parts.reduce(
+        (sum, part) => sum + part.byteLength,
+        0
+    );
+
+    const result = new Uint8Array(totalLength);
+    let offset = 0;
+
+    for (const part of parts) {
+        result.set(part, offset);
+        offset += part.byteLength;
+    }
+
+    return result;
+}
+
+async function startSeamlessVideo(video, url) {
+    const mimeType =
+        'video/mp4; codecs="avc1.4D4029, mp4a.40.2"';
+
+    if (
+        !("MediaSource" in window) ||
+        !MediaSource.isTypeSupported(mimeType)
+    ) {
+        throw new Error("MSE ou codec MP4 não suportado neste navegador.");
+    }
+
+    const controller = new AbortController();
+    video._mseAbortController = controller;
+
+    const response = await fetch(url, {
+        signal: controller.signal
+    });
+
+    if (!response.ok) {
+        throw new Error("Não foi possível carregar o vídeo fragmentado.");
+    }
+
+    const fileBuffer = await response.arrayBuffer();
+    const boxes = readMP4Boxes(fileBuffer);
+
+    const initParts = boxes
+        .filter(box => box.type === "ftyp" || box.type === "moov")
+        .map(box => new Uint8Array(
+            fileBuffer.slice(box.start, box.end)
+        ));
+
+    const mediaParts = [];
+
+    for (let i = 0; i < boxes.length; i++) {
+        if (boxes[i].type !== "moof") continue;
+
+        const nextBox = boxes[i + 1];
+
+        if (!nextBox || nextBox.type !== "mdat") {
+            throw new Error("Fragmento MP4 incompleto.");
+        }
+
+        mediaParts.push(
+            new Uint8Array(
+                fileBuffer.slice(boxes[i].start, nextBox.end)
+            )
+        );
+    }
+
+    if (!initParts.length || !mediaParts.length) {
+        throw new Error("O arquivo não contém estrutura fMP4 válida.");
+    }
+
+    const initSegment = joinUint8Arrays(initParts);
+    const mediaSegment = joinUint8Arrays(mediaParts);
+
+    const mediaSource = new MediaSource();
+    const objectURL = URL.createObjectURL(mediaSource);
+
+    video._mseObjectURL = objectURL;
+    video.src = objectURL;
+
+    await new Promise((resolve, reject) => {
+        const onOpen = () => {
+            cleanup();
+            resolve();
+        };
+
+        const onError = () => {
+            cleanup();
+            reject(new Error("Falha ao inicializar MediaSource."));
+        };
+
+        const cleanup = () => {
+            mediaSource.removeEventListener("sourceopen", onOpen);
+            mediaSource.removeEventListener("error", onError);
+        };
+
+        mediaSource.addEventListener("sourceopen", onOpen, { once: true });
+        mediaSource.addEventListener("error", onError, { once: true });
+
+        if (controller.signal.aborted) {
+            cleanup();
+            reject(new DOMException("Operação cancelada.", "AbortError"));
+        }
+    });
+
+    if (controller.signal.aborted) {
+        throw new DOMException("Operação cancelada.", "AbortError");
+    }
+
+    const sourceBuffer = mediaSource.addSourceBuffer(mimeType);
+    sourceBuffer.mode = "sequence";
+
+    function appendAndWait(data) {
+        return new Promise((resolve, reject) => {
+            const onUpdate = () => {
+                cleanup();
+                resolve();
+            };
+
+            const onError = () => {
+                cleanup();
+                reject(new Error("Falha ao anexar dados ao vídeo."));
+            };
+
+            const cleanup = () => {
+                sourceBuffer.removeEventListener("updateend", onUpdate);
+                sourceBuffer.removeEventListener("error", onError);
+            };
+
+            sourceBuffer.addEventListener("updateend", onUpdate, { once: true });
+            sourceBuffer.addEventListener("error", onError, { once: true });
+
+            try {
+                sourceBuffer.appendBuffer(data);
+            } catch (error) {
+                cleanup();
+                reject(error);
+            }
+        });
+    }
+
+    await appendAndWait(initSegment);
+    await appendAndWait(mediaSegment);
+
+    if (controller.signal.aborted) {
+        throw new DOMException("Operação cancelada.", "AbortError");
+    }
+
+    let appending = false;
+
+    function bufferedAhead() {
+        const ranges = video.buffered;
+        let end = 0;
+
+        for (let i = 0; i < ranges.length; i++) {
+            if (
+                video.currentTime >= ranges.start(i) - 0.1 &&
+                video.currentTime <= ranges.end(i) + 0.1
+            ) {
+                end = ranges.end(i);
+                break;
+            }
+        }
+
+        if (!end && ranges.length) {
+            end = ranges.end(ranges.length - 1);
+        }
+
+        return Math.max(0, end - video.currentTime);
+    }
+
+    function appendNextLoop() {
+        if (
+            controller.signal.aborted ||
+            appending ||
+            sourceBuffer.updating ||
+            mediaSource.readyState !== "open" ||
+            bufferedAhead() >= 7
+        ) {
+            return;
+        }
+
+        appending = true;
+
+        try {
+            sourceBuffer.appendBuffer(mediaSegment);
+        } catch (error) {
+            appending = false;
+            console.error("Falha ao preparar o próximo loop:", error);
+        }
+    }
+
+    sourceBuffer.addEventListener("updateend", () => {
+        appending = false;
+
+        if (controller.signal.aborted) return;
+
+        if (
+            video.currentTime > 15 &&
+            sourceBuffer.buffered.length &&
+            !sourceBuffer.updating
+        ) {
+            const firstStart = sourceBuffer.buffered.start(0);
+            const removeUntil = video.currentTime - 8;
+
+            if (removeUntil > firstStart + 0.5) {
+                try {
+                    sourceBuffer.remove(firstStart, removeUntil);
+                    return;
+                } catch (_) {}
+            }
+        }
+
+        appendNextLoop();
+    });
+
+    video.addEventListener("timeupdate", appendNextLoop);
+    video.addEventListener("waiting", appendNextLoop);
+
+    video.play().catch(error => {
+        console.log("Reprodução automática bloqueada:", error);
+    });
+
+    appendNextLoop();
+}
+
+function stopRandomMedia() {
+    stopCurrentAudio();
+
+    randomLayer.querySelectorAll("video, audio").forEach(media => {
+        try {
+            media.pause();
+        } catch (_) {}
+
+        if (media._mseAbortController) {
+            media._mseAbortController.abort();
+        }
+
+        if (media._mseObjectURL) {
+            try {
+                media.removeAttribute("src");
+                media.load();
+                URL.revokeObjectURL(media._mseObjectURL);
+            } catch (_) {}
+        }
+    });
+}
+
+async function fadeOutLayer(element, className) {
+    if (!element.classList.contains(className)) return;
+
+    element.classList.remove(className);
+    await waitForTransition(element, "opacity");
+}
+
+async function fadeInLayer(element, className) {
+    await nextFrame();
+    await nextFrame();
+
+    element.classList.add(className);
+    await waitForTransition(element, "opacity");
+}
+
+function prepareRandomDisplay() {
+    randomLayer.replaceChildren();
+    randomWindow.classList.add("randomContent", "open");
+}
+
+/* =====================================================
+   ABERTURA DOS DOCUMENTOS
+===================================================== */
+
+async function openContent(title) {
+    if (
+        transitionBusy ||
+        !["home", "random", "document"].includes(pageState)
+    ) return;
+
+    const token = beginTransition();
+    const requestId = ++currentRequest;
+
+    try {
+        if (pageState === "random") {
+            stopRandomMedia();
+
+            await fadeOutLayer(randomLayer, "is-visible");
+
+            if (!ownsTransition(token)) return;
+
+            randomWindow.classList.remove("open");
+
+        } else if (pageState === "document") {
+            await fadeOutLayer(documentFrameWrap, "is-visible");
+
+            if (!ownsTransition(token)) return;
+        }
+
+       setDocumentZoomMode(false);
+resetDocumentZoom();
+        const targetURL =
+            title === "Currículo" ? curriculumURL : portfolioURL;
+
+        documentFrame.title =
+            title === "Currículo"
+                ? "Currículo de bernardo stumpf"
+                : "Portfólio de bernardo stumpf";
+
+        if (currentDocumentURL !== targetURL) {
+            documentFrame.setAttribute("src", targetURL);
+            currentDocumentURL = targetURL;
+        }
+
+        documentWindow.classList.add("open");
+
+        fitDocumentFrame();
+
+        await fadeInLayer(documentFrameWrap, "is-visible");
+
+        if (!ownsTransition(token)) return;
+
+        finishTransition(token, "document");
+
+    } finally {
+        if (ownsTransition(token)) transitionBusy = false;
+    }
+}
+
+sectionItems.forEach(item => {
+    item.addEventListener("click", () => {
+        const section = item.dataset.section;
+
+        if (section === "curriculo") openContent("Currículo");
+        if (section === "portfolio") openContent("Portfólio");
+    });
+});
+
+/* =====================================================
+   VOLTAR — DOIS ELEMENTOS INDEPENDENTES
+===================================================== */
+
+async function returnToHome(event) {
+    event.preventDefault();
+
+    if (transitionBusy) return;
+
+    const token = beginTransition();
+
+    pageTransition.classList.add("active");
+
+    await wait(FADE_DURATION);
+
+    if (ownsTransition(token)) {
+        window.location.href = "https://rdct.me/?skipIntro=1";
+    }
+}
+
+/* O botão original continua sendo o botão de desktop. */
+document.getElementById("backHome").addEventListener(
+    "click",
+    returnToHome
+);
+
+/* O botão novo é exclusivo do mobile. */
+document.getElementById("backHomeMobile").addEventListener(
+    "click",
+    returnToHome
+);
+
+/* =====================================================
+   CATÁLOGO E BARALHO
+===================================================== */
+
+async function loadCatalog() {
+
+    try {
+
+        const response = await fetch(
+            "catalogo.json?v=" + Date.now()
+        );
+
+        if (!response.ok) {
+            throw new Error("Não foi possível carregar o catálogo.");
+        }
+
+        const catalog = await response.json();
+
+        if (!Array.isArray(catalog) || catalog.length === 0) {
+            throw new Error("O catálogo está vazio.");
+        }
+
+        catalogItems = catalog.filter(item =>
+            item &&
+            typeof item.src === "string" &&
+            typeof item.type === "string"
+        );
+
+        deck = createShuffledDeck();
+        nextDeck = null;
+        currentIndex = 0;
+        lastDrawnItem = null;
+
+        catalogLoaded = deck.length > 0;
+
+        gameButton.disabled = !catalogLoaded;
+
+        gameStatus.textContent = catalogLoaded
+            ? deck.length + " conteúdos disponíveis"
+            : "nenhum conteúdo disponível";
+
+        /* Começa a carregar os primeiros conteúdos
+           enquanto a animação de abertura acontece. */
+
+        if (catalogLoaded) {
+            startProgressivePreload(deck);
+        }
+
+    } catch (error) {
+
+        console.error(error);
+
+        catalogItems = [];
+        deck = [];
+        nextDeck = null;
+
+        catalogLoaded = false;
+        gameButton.disabled = true;
+
+        gameStatus.textContent =
+            "não foi possível carregar os conteúdos";
+
+    }
+
+}
+
+
+/* =====================================================
+   FILA EMBARALHADA
+===================================================== */
+
+function createShuffledDeck() {
+
+    const newDeck = catalogItems.slice();
+
+    shuffle(newDeck);
+
+    return newDeck;
+
+}
+
+
+function avoidImmediateRepeat(items, previousItem) {
+
+    if (!previousItem || items.length < 2 || items[0] !== previousItem) {
+        return;
+    }
+
+    const replacementIndex =
+        1 + Math.floor(Math.random() * (items.length - 1));
+
+    [items[0], items[replacementIndex]] =
+        [items[replacementIndex], items[0]];
+
+}
+
+
+/* Quantidade de elementos restantes a partir da qual
+   começamos a preparar a próxima rodada. */
+
+function getNextDeckThreshold() {
+
+    return Math.min(
+        8,
+        Math.max(3, Math.ceil(catalogItems.length * 0.1))
+    );
+
+}
+
+
+function prepareNextDeckIfNeeded() {
+
+    if (nextDeck || !catalogItems.length) return;
+
+    const remaining = deck.length - currentIndex;
+
+    if (remaining <= getNextDeckThreshold()) {
+        nextDeck = createShuffledDeck();
+    }
+
+}
+
+
+/* Retira o próximo elemento da fila. */
+
+function drawNextItem() {
+
+    /* Se a rodada terminou, ativa a próxima fila. */
+
+    if (currentIndex >= deck.length) {
+
+        deck = nextDeck || createShuffledDeck();
+        nextDeck = null;
+
+        /* Impede que o primeiro elemento da nova rodada
+           seja igual ao último da rodada anterior. */
+
+        avoidImmediateRepeat(deck, lastDrawnItem);
+
+        currentIndex = 0;
+
+    }
+
+    const item = deck[currentIndex++];
+
+    lastDrawnItem = item;
+
+    /* Prepara a próxima rodada antecipadamente. */
+
+    prepareNextDeckIfNeeded();
+
+    return item;
+
+}
+
+
+/* =====================================================
+   PRÉ-CARREGAMENTO PROGRESSIVO
+===================================================== */
+
+function startProgressivePreload(items) {
+
+    if (preloadTimer) {
+        clearTimeout(preloadTimer);
+        preloadTimer = null;
+    }
+
+    preloadQueue = items.slice();
+    preloadCursor = 0;
+
+    /* Primeiros três conteúdos: carregamento imediato. */
+
+    const initialItems = preloadQueue.slice(
+        0,
+        INITIAL_PRELOAD_COUNT
+    );
+
+    preloadCursor = initialItems.length;
+
+    initialItems.forEach(item => {
+        preloadItem(item);
+    });
+
+    scheduleNextPreload();
+
+}
+
+
+function scheduleNextPreload() {
+
+    if (preloadCursor >= preloadQueue.length) return;
+
+    preloadTimer = setTimeout(() => {
+
+        const item = preloadQueue[preloadCursor++];
+
+        preloadItem(item);
+
+        /* Inicia o próximo carregamento depois do intervalo. */
+
+        scheduleNextPreload();
+
+    }, PRELOAD_INTERVAL_MS);
+
+}
+
+
+function preloadItem(item) {
+
+    if (!item || preloadedAssets.has(item)) return;
+
+    const url = item.src.startsWith("http")
+        ? item.src
+        : getContentURL(item.src);
+
+
+    /* IMAGENS */
+
+    if (item.type === "image") {
+
+        const image = new Image();
+
+        image.decoding = "async";
+        image.src = url;
+
+        if (typeof image.decode === "function") {
+            image.decode().catch(() => {});
+        }
+
+        preloadedAssets.set(item, image);
+
+        return;
+
+    }
+
+
+    /* VÍDEOS E ÁUDIOS */
+
+    if (item.type === "video" || item.type === "audio") {
+
+        const media = document.createElement(item.type);
+
+        media.preload = "metadata";
+        media.src = url;
+        media.load();
+
+        preloadedAssets.set(item, media);
+
+        return;
+
+    }
+
+
+    /* TEXTOS */
+
+    if (item.type === "text") {
+
+        const textRequest = fetch(url).then(response => {
+
+            if (!response.ok) {
+                throw new Error("Não foi possível pré-carregar o texto.");
+            }
+
+            return response.text();
+
+        });
+
+        preloadedText.set(url, textRequest);
+        preloadedAssets.set(item, textRequest);
+
+        textRequest.catch(() => {
+
+            if (preloadedText.get(url) === textRequest) {
+                preloadedText.delete(url);
+            }
+
+        });
+
+        return;
+
+    }
+
+
+    /* HTML, EMBEDS E SCRIPTS NÃO SÃO EXECUTADOS
+       ANTECIPADAMENTE. */
+
+    preloadedAssets.set(item, true);
+
+}
+
+
+/* =====================================================
+   EMBARALHAR
+===================================================== */
+
+function shuffle(array) {
+
+    for (let i = array.length - 1; i > 0; i--) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [array[i], array[j]] = [array[j], array[i]];
+
+    }
+
+}
+
+/* =====================================================
+   BOTÃO DE SORTEIO
+===================================================== */
+
+gameButton.addEventListener("click", async () => {
+    if (transitionBusy || !catalogLoaded || !deck.length) return;
+
+    if (!["home", "random", "document"].includes(pageState)) return;
+
+    const previousState = pageState;
+    const token = beginTransition();
+    const requestId = ++currentRequest;
+
+    try {
+        stopRandomMedia();
+
+        const existingScript = document.getElementById(
+            "randomFullscreenScript"
+        );
+
+        if (existingScript) existingScript.remove();
+
+       const item = drawNextItem();
+
+        if (previousState === "document") {
+            await fadeOutLayer(documentFrameWrap, "is-visible");
+
+            if (!ownsTransition(token)) return;
+
+            documentWindow.classList.remove("open");
+        }
+
+        await showRandomContent(item, requestId);
+
+        if (
+            !ownsTransition(token) ||
+            requestId !== currentRequest
+        ) return;
+
+        if (previousState === "random") {
+            randomLayer.classList.add("is-visible");
+        } else {
+            await fadeInLayer(randomLayer, "is-visible");
+        }
+
+        if (!ownsTransition(token)) return;
+
+        finishTransition(token, "random");
+
+    } finally {
+        if (ownsTransition(token)) transitionBusy = false;
+    }
+});
+
+/* =====================================================
+   CAMINHO DOS CONTEÚDOS
+===================================================== */
+
+function getContentURL(src) {
+    return new URL(
+        src,
+        window.location.href
+    ).href;
+}
+
+/* =====================================================
+   TEXTO COM FORMATAÇÃO SIMPLES
+===================================================== */
+
+function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+function formatTextLine(line) {
+    let safe = escapeHTML(line);
+
+    safe = safe.replace(
+        /__(.*?)__/g,
+        "<u>$1</u>"
+    );
+
+    safe = safe.replace(
+        /\*\*(.*?)\*\*/g,
+        "<strong>$1</strong>"
+    );
+
+    safe = safe.replace(
+        /\*(.*?)\*/g,
+        "<em>$1</em>"
+    );
+
+    safe = safe.replace(
+        /\[(.*?)\]\((https?:\/\/[^)\s]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+    );
+
+    return safe;
+}
+
+/* =====================================================
+   EXIBIR ARQUIVO DE TEXTO
+===================================================== */
+
+async function showText(url, requestId) {
+    let rawText;
+
+if (preloadedText.has(url)) {
+
+    rawText = await preloadedText.get(url);
+
+} else {
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Não foi possível carregar o texto.");
+    }
+
+    rawText = await response.text();
+
+    preloadedText.set(url, Promise.resolve(rawText));
+
+}
+
+    if (requestId !== currentRequest) return;
+
+    let lines = rawText.replace(/\r/g, "").split("\n");
+
+    let align = "center";
+    let currentColor = "#1A1A1A";
+    let currentSize = "1.1em";
+
+    const container = document.createElement("div");
+    container.className = "randomText";
+
+    const firstLine = lines[0] || "";
+
+    if (firstLine.startsWith("#align:")) {
+        align = firstLine.replace("#align:", "").trim();
+        lines.shift();
+    }
+
+    container.style.textAlign = align;
+
+    lines.forEach(line => {
+        const trimmed = line.trim();
+
+        if (trimmed.startsWith("#size:")) {
+            currentSize = trimmed.replace("#size:", "").trim();
+            return;
+        }
+
+        if (trimmed.startsWith("#color:")) {
+            currentColor = trimmed.replace("#color:", "").trim();
+            return;
+        }
+
+        if (trimmed.startsWith("#image:")) {
+            const imageURL = trimmed.replace("#image:", "").trim();
+
+            const img = document.createElement("img");
+            img.src = getContentURL(imageURL);
+            img.className = "randomMedia";
+
+            container.appendChild(img);
+            return;
+        }
+
+        if (trimmed.startsWith("#video:")) {
+            const videoURL = trimmed.replace("#video:", "").trim();
+
+            const video = document.createElement("video");
+            video.src = getContentURL(videoURL);
+            video.className = "randomVideo";
+            video.controls = false;
+            video.playsInline = true;
+
+            container.appendChild(video);
+            return;
+        }
+
+        if (trimmed.startsWith("#link:")) {
+            const linkURL = trimmed.replace("#link:", "").trim();
+
+            if (/^https?:\/\//i.test(linkURL)) {
+                const link = document.createElement("a");
+
+                link.href = linkURL;
+                link.textContent = linkURL;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+
+                link.style.display = "block";
+                link.style.margin = "12px 0";
+
+                container.appendChild(link);
+            }
+
+            return;
+        }
+
+        if (trimmed === "") {
+            const spacer = document.createElement("div");
+            spacer.style.height = "1.2em";
+
+            container.appendChild(spacer);
+            return;
+        }
+
+        const span = document.createElement("span");
+
+        span.style.display = "block";
+        span.style.color = currentColor;
+        span.style.fontSize = currentSize;
+
+        span.innerHTML = formatTextLine(line);
+
+        container.appendChild(span);
+    });
+
+    randomLayer.appendChild(container);
+}
+
+/* =====================================================
+   EXIBIR CONTEÚDO SORTEADO
+===================================================== */
+
+async function showRandomContent(item, requestId) {
+    prepareRandomDisplay();
+
+    resetRandomZoom();
+
+    randomLayer.classList.toggle(
+        "randomZoomActive",
+        ["image", "video", "text"].includes(item.type)
+    );
+
+    const url = item.src.startsWith("http")
+        ? item.src
+        : getContentURL(item.src);
+
+    try {
+        if (item.type === "image") {
+            const img = document.createElement("img");
+
+            img.src = url;
+            img.className = "randomMedia";
+            img.alt = item.title || "";
+
+            randomLayer.appendChild(img);
+
+        } else if (item.type === "video") {
+            const video = document.createElement("video");
+
+            video.className = "randomVideo";
+            video.autoplay = true;
+            video.playsInline = true;
+            video.controls = false;
+            video.preload = "auto";
+            video.muted = !pageSoundEnabled;
+
+            randomLayer.appendChild(video);
+
+            startSeamlessVideo(video, url).catch(error => {
+                if (error.name === "AbortError") return;
+
+                console.error("Loop contínuo indisponível:", error);
+
+                if (video._mseObjectURL) {
+                    video.removeAttribute("src");
+                    video.load();
+
+                    URL.revokeObjectURL(video._mseObjectURL);
+                    video._mseObjectURL = null;
+                }
+
+                video.loop = true;
+                video.src = url;
+
+                video.play().catch(playError => {
+                    console.log(
+                        "Reprodução automática bloqueada:",
+                        playError
+                    );
+                });
+            });
+
+        } else if (item.type === "audio") {
+            const audio = document.createElement("audio");
+
+            audio.src = url;
+            audio.controls = true;
+            audio.autoplay = true;
+            audio.loop = true;
+            audio.muted = !pageSoundEnabled;
+            audio.style.maxWidth = "100%";
+
+            currentAudio = audio;
+            randomLayer.appendChild(audio);
+
+            audio.play().catch(error => {
+                console.log("Reprodução automática bloqueada:", error);
+            });
+
+        } else if (item.type === "text") {
+            await showText(url, requestId);
+
+        } else if (item.type === "html") {
+            const frame = document.createElement("iframe");
+
+            frame.src = url;
+            frame.className = "randomEmbed";
+            frame.title = item.title || "Conteúdo";
+            frame.allow = "autoplay; fullscreen";
+
+            randomLayer.appendChild(frame);
+
+        } else if (item.type === "embed") {
+            const frame = document.createElement("iframe");
+
+            frame.src = url;
+            frame.className = "randomEmbed";
+            frame.title = item.title || "Conteúdo externo";
+            frame.allow = "autoplay; fullscreen";
+
+            randomLayer.appendChild(frame);
+
+        } else if (
+            item.type === "script" &&
+            item.src.includes("apps-fullscreen/")
+        ) {
+            const script = document.createElement("script");
+
+            script.src = url;
+            script.id = "randomFullscreenScript";
+
+            document.body.appendChild(script);
+
+        } else {
+            throw new Error("Tipo de conteúdo não reconhecido.");
+        }
+
+        gameStatus.textContent =
+            (item.title || "conteúdo") +
+            " · " +
+            currentIndex +
+            "/" +
+            deck.length;
+
+    } catch (error) {
+        console.error(error);
+
+        if (requestId === currentRequest) {
+            randomLayer.replaceChildren();
+
+            const message = document.createElement("div");
+
+            message.className = "randomAudioMessage";
+            message.textContent =
+                "Não foi possível exibir este conteúdo.";
+
+            randomLayer.appendChild(message);
+
+            gameStatus.textContent = "erro ao carregar conteúdo";
+        }
+    }
+}
+
+/* =====================================================
+   ABERTURA DA PÁGINA
+===================================================== */
+
+async function startOpeningSequence() {
+    await wait(1000);
+
+    backgroundGame.classList.add("intro-visible");
+    await wait(1000);
+
+    document.getElementById("menuName").classList.add("intro-visible");
+    document.getElementById("menuCurriculo").classList.add("intro-visible");
+    document.getElementById("menuPortfolio").classList.add("intro-visible");
+    document.getElementById("backHome").classList.add("intro-visible");
+    document.getElementById("emailContact").classList.add("intro-visible");
+
+    gameButton.classList.add("is-visible");
+    document.getElementById("gameControls").classList.add("intro-visible");
+
+    await wait(1000);
+
+    gameButton.classList.add("pulse-ready");
+
+    pageState = "home";
+    transitionBusy = false;
+}
+
+loadCatalog();
+startOpeningSequence();
+
+</script>
+
+</body>
+</html>
