@@ -3506,7 +3506,7 @@ document.addEventListener("click", event => {
     const person = target.closest("#networkContent .networkPerson");
     const anchor = target.closest("a[href]");
 
-    let destination = "https://redesencontros.github.io/rdctsite/bernardostumpf/indexbernardostumpf.html";
+    const destination = "https://redesencontros.github.io/rdctsite/bernardostumpf/indexbernardostumpf.html";
     let isBernardo = false;
 
     if (anchor) {
@@ -3514,7 +3514,6 @@ document.addEventListener("click", event => {
             const url = new URL(anchor.href, window.location.href);
             if (/\/bernardostumpf\/?$/i.test(url.pathname)) {
                 isBernardo = true;
-                destination = url.href;
             }
         } catch (_) {}
     }
@@ -3527,7 +3526,6 @@ document.addEventListener("click", event => {
 
         if (label.includes("bernardo stumpf")) {
             isBernardo = true;
-            if (anchor) destination = anchor.href;
         }
     }
 
