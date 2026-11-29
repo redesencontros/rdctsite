@@ -1,0 +1,34 @@
+PASTA_ARQUIVO
+
+XX-nome (numeração define ordem / nome define título)
+	
+	01-apresentação
+	conteudo-pt.txt
+	conteudo-en.txt
+	conteudo-es.txt
+
+	XX-audio
+	01-embed.txt (e/ou) audio.mp3
+	XX-embed.txt (e/ou) audio.mp3
+
+	XX-video
+	01-embed.txt (e/ou) video.mp4
+	XX-embed.txt (e/ou) video.mp4
+
+	XX-galeria
+	01.jpg
+	02.jpg
+	(...)
+
+	XX-texto
+	texto-pt.txt
+	texto-en.txt
+	texto-es.txt
+
+	XX-creditos
+	creditos-pt.txt
+	creditos-en.txt
+	creditos-es.txt
+
+	XX-instagram
+	01-embed.txt
