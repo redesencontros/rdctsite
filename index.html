@@ -389,12 +389,13 @@ body.intro-active #emailContact {
     border-radius: 0;
 }
 
-/* POSICIONAMENTO DA JANELA DE REALIZAÇÕES — DESKTOP */
-@media (min-width: 601px) {
-    #contentWindow.realization {
-        top: 22vh;
-        transform: translateX(-50%);
-    }
+/* =====================================================
+   REALIZAÇÕES — LIMITE SUPERIOR VINCULADO AO MENU
+===================================================== */
+
+#contentWindow.realization {
+    top: var(--realization-top, 150px);
+    transform: translateX(-50%);
 }
 
 /* =====================================================
@@ -5472,6 +5473,51 @@ function setRealizationsDropdown(open) {
 function isMobileRealizations() {
     return window.matchMedia("(max-width: 600px)").matches;
 }
+/* =====================================================
+   REALIZAÇÕES — POSIÇÃO VINCULADA À LINHA DE BASE DO MENU
+===================================================== */
+
+function updateRealizationTop() {
+
+    const menuItem = document.getElementById(
+        "realizationsToggle"
+    );
+
+    if (!menuItem || !contentWindow) return;
+
+    const menuBottom =
+        menuItem.getBoundingClientRect().bottom;
+
+    const spacing = 20;
+
+    contentWindow.style.setProperty(
+        "--realization-top",
+        `${Math.ceil(menuBottom + spacing)}px`
+    );
+
+}
+
+/* Atualiza quando a janela muda de dimensão */
+
+window.addEventListener(
+    "resize",
+    updateRealizationTop
+);
+
+/* Atualiza quando o menu muda de dimensão,
+   inclusive por alterações no tamanho da fonte */
+
+if ("ResizeObserver" in window) {
+
+    const realizationMenuObserver = new ResizeObserver(
+        updateRealizationTop
+    );
+
+    realizationMenuObserver.observe(
+        document.getElementById("mainMenu")
+    );
+
+}
 
 
 /* GRADE DO CATÁLOGO — MAIOR MINIATURA POSSÍVEL */
@@ -6357,7 +6403,7 @@ function openRealization(slug) {
             "realization",
             "open"
         );
-
+updateRealizationTop();
         contentWindow.dataset.section = "realizacao-" + slug;
         contentWindow.dataset.realizationSlug = slug;
 
