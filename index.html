@@ -2373,6 +2373,42 @@ width: min(
 
 }
 
+
+/* =====================================================
+   REALIZAÇÕES — GALERIA CENTRALIZADA VERTICALMENTE
+===================================================== */
+
+#contentWindow.realizationCatalog #contentText {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#contentWindow.realizationCatalog .realizationCatalogGrid {
+    margin: auto;
+}
+
+/* No mobile, a galeria começa no topo e mantém a rolagem vertical. */
+@media (max-width: 600px) {
+    #contentWindow.realizationCatalog #contentText {
+        display: block;
+    }
+
+    #contentWindow.realizationCatalog .realizationCatalogGrid {
+        margin: 0 auto;
+    }
+}
+
+/* =====================================================
+   REDE — SETA SEM SOBREPOR O EMAIL NO CELULAR
+===================================================== */
+
+@media (max-width: 600px) {
+    #contentWindow.network #networkStepControl {
+        bottom: -12px;
+    }
+}
+
 </style>
 </head>
 
