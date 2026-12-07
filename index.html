@@ -381,6 +381,19 @@ body.intro-active #emailContact {
     display: block;
 }
 
+/* CONTEÚDO SIMPLES — CENTRALIZAÇÃO VERTICAL */
+
+#contentWindow.plain.open:not(.network) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+#contentWindow.plain.open:not(.network) #contentText {
+    flex: 0 1 auto;
+    min-height: 0;
+}
+
 #contentWindow.plain,
 #contentWindow.realization {
     background: transparent;
