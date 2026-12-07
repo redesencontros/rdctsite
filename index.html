@@ -390,12 +390,31 @@ body.intro-active #emailContact {
 }
 
 /* =====================================================
-   REALIZAÇÕES — LIMITE SUPERIOR VINCULADO AO MENU
+   TODAS AS JANELAS — LIMITES GLOBAIS
 ===================================================== */
 
-#contentWindow.realization {
-    top: var(--realization-top, 150px);
+#contentWindow {
+    top: var(--content-top, 150px);
+    bottom: var(--content-bottom, 100px);
+
+    height: auto;
+    max-height: none;
+
     transform: translateX(-50%);
+}
+
+/* Todas as modalidades respeitam a mesma área */
+
+#contentWindow.open {
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+/* Carregamento dentro dos limites */
+
+#contentWindow.open.loading {
+    height: auto;
+    max-height: none;
 }
 
 /* =====================================================
@@ -405,7 +424,7 @@ body.intro-active #emailContact {
 #contentText {
     width: 100%;
     min-width: 0;
-    max-height: 70vh;
+    max-height: 100%;
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;
@@ -428,8 +447,6 @@ body.intro-active #emailContact {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: min(70vh, 500px);
-    max-height: 70vh;
     overflow: hidden;
     text-align: center;
 }
@@ -548,8 +565,6 @@ body.intro-active #emailContact {
     justify-content: flex-start;
     position: fixed;
     width: 100vw;
-    height: 50vh;
-    max-height: 50vh;
     overflow: hidden;
 }
 
@@ -581,8 +596,6 @@ body.intro-active #emailContact {
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 50vh;
-    max-height: 50vh;
     overflow: hidden;
 }
 
@@ -936,20 +949,19 @@ body.intro-active #emailContact {
     #contentWindow {
         width: 100vw;
         max-width: none;
-        max-height: 65vh;
         border-radius: 10px;
     }
 
     #contentText {
-        max-height: 65vh;
+        max-height: 100%;
         padding: 25px 0;
 font-size: inherit;
         line-height: 1.4;
     }
 
     #contentWindow.open.loading {
-        height: 65vh;
-        max-height: 65vh;
+        height: auto;
+        max-height: none;
     }
 
     #contentWindow.open.loading::after {
@@ -962,8 +974,8 @@ font-size: inherit;
 
     #contentWindow.network {
         width: 100vw;
-        height: 50vh;
-        max-height: 50vh;
+        height: auto;
+        max-height: none;
     }
 
     #contentWindow.network #contentText {
@@ -1025,8 +1037,8 @@ font-size: inherit;
 @media (max-height: 600px) {
 
     #contentWindow.network {
-        height: 50vh;
-        max-height: 50vh;
+        height: auto;
+        max-height: none;
     }
 
     #networkContent .networkPerson {
@@ -1628,14 +1640,13 @@ body.dark-mode #networkContent .networkPerson:hover span {
 #contentWindow.realization {
     display: block;
     width: 100vw;
-    max-height: 78vh;
     overflow: hidden;
 }
 
 #contentWindow.realization #contentText {
     width: calc(100% - 60px);
 margin: 0 auto;
-    max-height: 78vh;
+    max-height: 100%;
     padding: 0 max(0px, calc((100vw - 60px - 850px) / 2));
     overflow-x: hidden;
     overflow-y: auto;
@@ -1916,15 +1927,24 @@ margin: 0 auto;
 }
 
 @media (max-width: 600px) {
+
     #contentWindow.realization {
-        max-height: 65vh;
+        height: auto;
+        max-height: none;
     }
 
     #contentWindow.realization #contentText {
-        max-height: 65vh;
+
+        height: 100%;
+        max-height: 100%;
+
+        box-sizing: border-box;
+
         padding: 25px 0;
+
         width: 100%;
-margin: 0;
+        margin: 0;
+
     }
 
     .realizationPage {
@@ -1968,12 +1988,8 @@ margin: 0;
 
 @media (min-width: 601px) {
 
-    #contentWindow.realization {
-        max-height: 65vh;
-    }
-
     #contentWindow.realization #contentText {
-        max-height: 65vh;
+        max-height: 100%;
     }
 
 }
@@ -2083,9 +2099,8 @@ margin: 0;
 ===================================================== */
 
 #contentWindow.realizationCatalog {
-    top: 56%;
-    height: 60dvh;
-    max-height: 60dvh;
+    height: auto;
+    max-height: none;
     overflow: hidden;
 }
 
@@ -2173,9 +2188,8 @@ margin: 0;
 @media (max-width: 600px) {
 
     #contentWindow.realizationCatalog {
-        top: 56%;
-        height: 60vh;
-        max-height: 60vh;
+        height: auto;
+        max-height: none;
     }
 
     #contentWindow.realizationCatalog #contentText {
@@ -5271,6 +5285,7 @@ function openPlainContent(section, path) {
 
         contentWindow.classList.add("loading");
         contentWindow.classList.add("open");
+        updateContentBounds();
 
         contentWindow.dataset.section = section;
 
@@ -5474,51 +5489,94 @@ function isMobileRealizations() {
     return window.matchMedia("(max-width: 600px)").matches;
 }
 /* =====================================================
-   REALIZAÇÕES — POSIÇÃO VINCULADA À LINHA DE BASE DO MENU
+   TODAS AS JANELAS — LIMITES VINCULADOS AO MENU E EMAIL
 ===================================================== */
 
-function updateRealizationTop() {
+function updateContentBounds() {
 
     const menuItem = document.getElementById(
         "realizationsToggle"
     );
 
-    if (!menuItem || !contentWindow) return;
+    const email = document.getElementById(
+        "emailContact"
+    );
+
+    if (!menuItem || !email || !contentWindow) return;
+
+    const spacing = 20;
 
     const menuBottom =
         menuItem.getBoundingClientRect().bottom;
 
-    const spacing = 20;
+    const emailTop =
+        email.getBoundingClientRect().top;
+
+    /*
+       O limite inferior é calculado como distância a partir
+       da borda inferior da viewport, usando a mesma referência
+       geométrica da posição fixa do email.
+    */
+    const contentBottom =
+        window.innerHeight - emailTop + spacing;
 
     contentWindow.style.setProperty(
-        "--realization-top",
+        "--content-top",
         `${Math.ceil(menuBottom + spacing)}px`
     );
 
+    contentWindow.style.setProperty(
+        "--content-bottom",
+        `${Math.ceil(contentBottom)}px`
+    );
+
 }
 
-/* Atualiza quando a janela muda de dimensão */
+/* Atualização ao redimensionar ou mover a viewport móvel */
 
 window.addEventListener(
     "resize",
-    updateRealizationTop
+    updateContentBounds
 );
 
-/* Atualiza quando o menu muda de dimensão,
-   inclusive por alterações no tamanho da fonte */
+window.addEventListener(
+    "orientationchange",
+    updateContentBounds
+);
+
+if (window.visualViewport) {
+    window.visualViewport.addEventListener(
+        "resize",
+        updateContentBounds
+    );
+
+    window.visualViewport.addEventListener(
+        "scroll",
+        updateContentBounds
+    );
+}
+
+/* Atualização quando menu ou email mudarem */
 
 if ("ResizeObserver" in window) {
 
-    const realizationMenuObserver = new ResizeObserver(
-        updateRealizationTop
+    const contentBoundsObserver = new ResizeObserver(
+        updateContentBounds
     );
 
-    realizationMenuObserver.observe(
+    contentBoundsObserver.observe(
         document.getElementById("mainMenu")
+    );
+
+    contentBoundsObserver.observe(
+        document.getElementById("emailContact")
     );
 
 }
 
+/* Posição inicial */
+
+updateContentBounds();
 
 /* GRADE DO CATÁLOGO — MAIOR MINIATURA POSSÍVEL */
 
@@ -5715,6 +5773,8 @@ function showRealizationCatalog() {
             "open"
         );
 
+        updateContentBounds();
+
         contentWindow.dataset.section = "realizacoes";
         contentWindow.dataset.realizationSlug = "";
 
@@ -5754,6 +5814,8 @@ function openRealizationCatalog() {
             "realizationCatalog",
             "open"
         );
+
+        updateContentBounds();
 
         contentWindow.dataset.section = "realizacoes";
         contentWindow.dataset.realizationSlug = "";
@@ -6403,7 +6465,8 @@ function openRealization(slug) {
             "realization",
             "open"
         );
-updateRealizationTop();
+
+        updateContentBounds();
         contentWindow.dataset.section = "realizacao-" + slug;
         contentWindow.dataset.realizationSlug = slug;
 
