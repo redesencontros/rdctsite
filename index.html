@@ -2707,9 +2707,6 @@ const HOME_INITIAL_DELAY = 2000;
 const HOME_FADE_DURATION = 600;
 const HOME_VISIBLE_DURATION = 2000;
 
-const HOME_IMAGES_MANIFEST =
-    "ativos/imagens/sorteio/manifest.json";
-
 let homeTimeout = null;
 let homeExitTimeout = null;
 let homeExitCallbacks = [];
@@ -2720,52 +2717,16 @@ let currentHomeItem = null;
 let homeAnimationActive = false;
 
 
-/* CARREGA AUTOMATICAMENTE A LISTA DE IMAGENS */
+/* CRIA A LISTA DE PALAVRAS */
 
-const homeImagesReady = fetch(HOME_IMAGES_MANIFEST)
-    .then(response => {
-        if (!response.ok) {
-            throw new Error("Manifesto de imagens não encontrado.");
-        }
+function getHomeItems() {
 
-        return response.json();
-    })
-    .then(data => {
-        if (!Array.isArray(data.images)) {
-            return [];
-        }
-
-        return data.images
-            .filter(path => typeof path === "string")
-            .map(path => ({
-                type: "image",
-                src: path,
-                key: "image:" + path
-            }));
-    })
-    .catch(error => {
-        console.warn(
-            "Não foi possível carregar as imagens da home:",
-            error
-        );
-
-        return [];
-    });
-
-
-/* CRIA A LISTA COMPLETA DE ITENS */
-
-async function getHomeItems() {
-
-    const images = await homeImagesReady;
-
-    const words = homeWords.pt.map((word, index) => ({
+    return homeWords.pt.map((word, index) => ({
         type: "word",
         index,
         key: "word:" + index
     }));
 
-    return [...words, ...images];
 }
 
 
@@ -2783,7 +2744,7 @@ function shuffleHomeDeck(items) {
 
     }
 
-    /* Evita repetir o último item do ciclo anterior */
+    /* Evita repetir a última palavra do ciclo anterior */
 
     if (
         deck.length > 1 &&
@@ -2804,14 +2765,13 @@ function shuffleHomeDeck(items) {
 
 /* CRIA UM NOVO CICLO */
 
-async function createHomeDeck() {
+function createHomeDeck() {
 
-    const items = await getHomeItems();
+    const items = getHomeItems();
 
     homeDeck = shuffleHomeDeck(items);
 
 }
-
 
 /* EXIBE UMA PALAVRA OU IMAGEM */
 
@@ -2887,11 +2847,7 @@ async function runHomeWordCycle() {
 
     if (!homeAnimationActive) return;
 
-    await homeImagesReady;
-
-    if (!homeAnimationActive) return;
-
-    await showRandomHomeWord();
+        await showRandomHomeWord();
 
     if (!homeAnimationActive) return;
 
