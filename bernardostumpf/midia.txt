@@ -1,0 +1,59 @@
+# Uma URL por linha. Linhas iniciadas por # são ignoradas.
+# Texto: https://seusite.com/arquivo.txt
+
+#dibre
+https://www.youtube.com/watch?v=8isCjTsNPv8
+
+#Fio de lume
+https://indd.adobe.com/embed/dc4f53a4-3b8f-45d9-8be9-f7d7efe28e42?startpage=1&allowFullscreen=true
+
+#COMEMORATA
+https://www.youtube.com/watch?v=8Tz869PPIDU
+
+#Quintal da Darlene
+https://www.youtube.com/watch?v=gYjlxZhkyp8
+
+#DANÇA
+https://www.youtube.com/watch?v=tD_wKDfSf9Q
+
+#jóga
+https://www.yumpu.com/pt/embed/view/1Wm4HdS3Q8TJPhOx
+
+#ruço
+https://www.calameo.com/books/0009218464cb9d9c5ec46
+
+#conversas no Morro
+https://www.yumpu.com/pt/embed/view/dJ657q4T3jYXEsCe
+
+#besouro
+https://soundcloud.com/bababitts/besouro
+
+#bimot_danse caotica
+https://www.youtube.com/watch?v=NUGzMGitBMg
+
+#Hipopótama
+https://www.youtube.com/watch?v=UBGGIWGkxs0
+
+#Opereta das excluídas
+https://soundcloud.com/bababitts/opereta-das-excluidas-com-neide-marela
+
+#Dr. Verystablegeniuslove
+https://www.youtube.com/watch?v=GOJB1LCwrMw
+
+#STILL
+
+
+#Terapia
+https://www.youtube.com/watch?v=_g0T20pA09c
+
+#Passinho da passiva
+https://www.youtube.com/watch?v=5qf24JB3BAU
+
+#Conversas de Dança
+
+
+#DCU
+https://www.youtube.com/watch?v=eV-_TPXq-8Y
+
+#VERSUS
+https://www.youtube.com/watch?v=zJQJKgjU5Po
