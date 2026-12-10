@@ -123,8 +123,107 @@ html, body {
 .menuItem.intro-visible { opacity: 1; }
 .menuItem:hover { color: #888; }
 
-#menuCurriculo { bottom: calc(3vh + 70px); }
-#menuPortfolio { bottom: calc(3vh + 45px); }
+#menuCurriculo { bottom: calc(3vh + 95px); }
+#menuMidia { bottom: calc(3vh + 70px); }
+#menuClipagem { bottom: calc(3vh + 45px); }
+
+/* =====================================================
+   GALERIA DE MÍDIA
+===================================================== */
+
+#mediaWindow {
+    left: calc(180px + (100vw - 180px) / 2);
+    width: min(1000px, calc(100vw - 220px));
+    max-width: none;
+    transform: translate(-50%, -50%);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    opacity: 0;
+    transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+
+#mediaWindow::-webkit-scrollbar { display: none; }
+
+#mediaWindow.open {
+    opacity: 1;
+    transition: opacity 0.6s ease;
+}
+
+#mediaGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 28px 24px;
+    width: 100%;
+    padding: 4px 0 24px;
+    box-sizing: border-box;
+}
+
+.mediaItem {
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+}
+
+.mediaItem iframe {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+}
+
+.mediaItem .mediaVideoFrame,
+.mediaItem .mediaYumpuFrame,
+.mediaItem .mediaCalameoFrame,
+.mediaItem .mediaAdobeFrame {
+    aspect-ratio: 16 / 9;
+    height: auto;
+}
+
+.mediaItem .mediaSoundcloudFrame {
+    height: 166px;
+}
+.mediaTextContent {
+    font-size: 1em;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.mediaTextContent p { margin: 0 0 0.8em; }
+.mediaTextContent a { color: inherit; text-decoration: underline; }
+
+@media (max-width: 800px) {
+    #menuCurriculo { top: 35px; bottom: auto; }
+    #menuMidia { top: 57px; bottom: auto; }
+    #menuClipagem { top: 79px; bottom: auto; }
+
+    #randomWindow.contentWindow,
+    #documentWindow.contentWindow,
+    #mediaWindow.contentWindow {
+        position: fixed;
+        top: calc(11vh + 52px);
+        bottom: 27vh;
+        left: 3vw;
+        right: 3vw;
+        width: auto;
+        height: auto;
+        max-height: none;
+        transform: none;
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    #mediaWindow {
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+
+    #mediaGrid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+        padding: 0 0 20px;
+    }
+}
 
 /* =====================================================
    JANELAS INDEPENDENTES DE CONTEÚDO
@@ -160,6 +259,16 @@ html, body {
     visibility: visible;
     pointer-events: auto;
     transition: visibility 0s;
+}
+
+#mediaWindow.contentWindow {
+    opacity: 0;
+    transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+
+#mediaWindow.contentWindow.open {
+    opacity: 1;
+    transition: opacity 0.6s ease, visibility 0s;
 }
 
 /* =====================================================
@@ -572,7 +681,8 @@ html, body {
     transition: color 0.2s ease;
 }
 
-#backHomeMobile svg {
+#backHomeMobile svg,
+#backHome svg {
     display: block;
     width: 24px;
     height: 24px;
@@ -654,25 +764,17 @@ html, body {
         text-align: right;
     }
 
-    #menuCurriculo {
-        top: 35px;
-        bottom: auto;
-    }
-
-    #menuPortfolio {
-        top: 57px;
-        bottom: auto;
-    }
 
         /* =================================================
        JANELAS — ÁREA ÚTIL MOBILE
     ================================================= */
 
     #randomWindow.contentWindow,
-    #documentWindow.contentWindow {
+    #documentWindow.contentWindow,
+    #mediaWindow.contentWindow {
         position: fixed;
 
-        top: 15vh;
+        top: calc(11vh + 52px);
         bottom: 27vh;
 
         left: 3vw;
@@ -852,6 +954,14 @@ html, body {
 }
 }
 
+@media (max-width: 800px) {
+    #mediaWindow.contentWindow {
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: none;
+    }
+}
+
 </style>
 </head>
 
@@ -905,7 +1015,7 @@ html, body {
 
         <!-- NOVO BOTÃO MOBILE: ELEMENTO INDEPENDENTE DO VOLTAR DESKTOP -->
 
-        <a id="backHomeMobile" href="https://redesencontros.github.io/rdctsite/" aria-label="Voltar">
+        <a id="backHomeMobile" href="https://rdct.me/" aria-label="Voltar">
             <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M9 14 4 9l5-5"/>
                 <path d="M4 9h9a6 6 0 0 1 0 12h-2"/>
@@ -918,8 +1028,12 @@ html, body {
         Currículo
     </div>
 
-    <div id="menuPortfolio" class="menuItem" data-section="portfolio">
-        Portfólio
+    <div id="menuMidia" class="menuItem" data-section="midia">
+        Mídia
+    </div>
+
+    <div id="menuClipagem" class="menuItem" data-section="clipagem">
+        Clipagem
     </div>
 
 </nav>
@@ -956,14 +1070,23 @@ html, body {
     </div>
 </div>
 
+<!-- JANELA DA GALERIA DE MÍDIA -->
+
+<div id="mediaWindow" class="contentWindow">
+    <div id="mediaGrid"></div>
+</div>
+
 <!-- =================================================
      BOTTOM LINKS
 ================================================== -->
 
 <!-- VOLTAR ORIGINAL DO DESKTOP: MANTIDO SEPARADO -->
 
-<a id="backHome" href="https://redesencontros.github.io/rdctsite/">
-    Voltar
+<a id="backHome" href="https://rdct.me/" aria-label="Voltar">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M9 14 4 9l5-5"/>
+        <path d="M4 9h9a6 6 0 0 1 0 12h-2"/>
+    </svg>
 </a>
 
 <div id="emailContact">
@@ -1722,6 +1845,8 @@ window.addEventListener("resize", () => {
 
 const randomWindow = document.getElementById("randomWindow");
 const documentWindow = document.getElementById("documentWindow");
+const mediaWindow = document.getElementById("mediaWindow");
+const mediaGrid = document.getElementById("mediaGrid");
 const randomLayer = document.getElementById("randomLayer");
 const documentFrameWrap = document.getElementById("documentFrameWrap");
 const documentFrame = document.getElementById("documentFrame");
@@ -2155,6 +2280,19 @@ closeContentButton.addEventListener("click", async () => {
         } finally {
             if (ownsTransition(token)) transitionBusy = false;
         }
+    } else if (pageState === "media") {
+        const token = beginTransition();
+
+        try {
+            mediaWindow.classList.remove("open");
+            await waitForTransition(mediaWindow, "opacity");
+
+            if (!ownsTransition(token)) return;
+
+            finishTransition(token, "home");
+        } finally {
+            if (ownsTransition(token)) transitionBusy = false;
+        }
     }
 });
 
@@ -2496,40 +2634,48 @@ function prepareRandomDisplay() {
    ABERTURA DOS DOCUMENTOS
 ===================================================== */
 
+async function closeCurrentContent(token) {
+    if (pageState === "random") {
+        stopRandomMedia();
+        await fadeOutLayer(randomLayer, "is-visible");
+        if (!ownsTransition(token)) return false;
+        randomWindow.classList.remove("open");
+    } else if (pageState === "document") {
+        await fadeOutLayer(documentFrameWrap, "is-visible");
+        if (!ownsTransition(token)) return false;
+        documentWindow.classList.remove("open");
+    } else if (pageState === "media") {
+        mediaWindow.classList.remove("open");
+        await waitForTransition(mediaWindow, "opacity");
+        if (!ownsTransition(token)) return false;
+    }
+    return true;
+}
+
+/* =====================================================
+   ABERTURA DOS DOCUMENTOS
+===================================================== */
+
 async function openContent(title) {
     if (
         transitionBusy ||
-        !["home", "random", "document"].includes(pageState)
+        !["home", "random", "document", "media"].includes(pageState)
     ) return;
 
     const token = beginTransition();
-    const requestId = ++currentRequest;
 
     try {
-        if (pageState === "random") {
-            stopRandomMedia();
+        if (!(await closeCurrentContent(token))) return;
 
-            await fadeOutLayer(randomLayer, "is-visible");
+        setDocumentZoomMode(false);
+        resetDocumentZoom();
 
-            if (!ownsTransition(token)) return;
+        const isCurriculum = title === "Currículo";
+        const targetURL = isCurriculum ? curriculumURL : portfolioURL;
 
-            randomWindow.classList.remove("open");
-
-        } else if (pageState === "document") {
-            await fadeOutLayer(documentFrameWrap, "is-visible");
-
-            if (!ownsTransition(token)) return;
-        }
-
-       setDocumentZoomMode(false);
-resetDocumentZoom();
-        const targetURL =
-            title === "Currículo" ? curriculumURL : portfolioURL;
-
-        documentFrame.title =
-            title === "Currículo"
-                ? "Currículo de bernardo stumpf"
-                : "Portfólio de bernardo stumpf";
+        documentFrame.title = isCurriculum
+            ? "Currículo de bernardo stumpf"
+            : "Clipagem de bernardo stumpf";
 
         if (currentDocumentURL !== targetURL) {
             documentFrame.setAttribute("src", targetURL);
@@ -2537,15 +2683,191 @@ resetDocumentZoom();
         }
 
         documentWindow.classList.add("open");
-
         fitDocumentFrame();
 
         await fadeInLayer(documentFrameWrap, "is-visible");
-
         if (!ownsTransition(token)) return;
 
         finishTransition(token, "document");
+    } finally {
+        if (ownsTransition(token)) transitionBusy = false;
+    }
+}
 
+/* =====================================================
+   GALERIA DE MÍDIA — midia.txt
+===================================================== */
+
+function getMediaEmbed(url) {
+    const parsed = new URL(url);
+    const host = parsed.hostname.replace(/^www\./, "");
+
+    if (host === "youtube.com" || host === "m.youtube.com" || host === "youtu.be") {
+        let id = "";
+        if (host === "youtu.be") id = parsed.pathname.split("/").filter(Boolean)[0] || "";
+        else if (parsed.pathname.startsWith("/embed/")) id = parsed.pathname.split("/")[2] || "";
+        else if (parsed.pathname.startsWith("/shorts/")) id = parsed.pathname.split("/")[2] || "";
+        else id = parsed.searchParams.get("v") || "";
+        if (!id) throw new Error("URL do YouTube inválida.");
+        return { type: "video", src: "https://www.youtube.com/embed/" + encodeURIComponent(id) };
+    }
+
+    if (host === "vimeo.com" || host === "player.vimeo.com") {
+        const id = parsed.pathname.split("/").filter(Boolean).find(part => /^\d+$/.test(part));
+        if (!id) throw new Error("URL do Vimeo inválida.");
+        return { type: "video", src: "https://player.vimeo.com/video/" + id };
+    }
+
+    if (host === "soundcloud.com") {
+        return {
+            type: "soundcloud",
+            src: "https://w.soundcloud.com/player/?url=" +
+                encodeURIComponent(url) +
+                "&color=%231a1a1a&auto_play=false&hide_related=true&show_comments=false"
+        };
+    }
+
+    // Yumpu: aceita a URL pública de leitura ou a URL oficial de embed.
+    if (host === "yumpu.com" || host.endsWith(".yumpu.com")) {
+        const isReadPage = /\/document\/read\/\d+/i.test(parsed.pathname);
+        const isEmbedPage = /\/embed\/view\//i.test(parsed.pathname);
+
+        if (!isReadPage && !isEmbedPage) {
+            throw new Error("URL do Yumpu não reconhecida.");
+        }
+
+        return { type: "yumpu", src: url };
+    }
+
+    // Adobe Publish Online: aceita a URL oficial de incorporação.
+    if (host === "indd.adobe.com") {
+        const isAdobeEmbed = /^\/embed\/[0-9a-f-]+\/?$/i.test(parsed.pathname);
+        if (!isAdobeEmbed) throw new Error("URL da Adobe não reconhecida.");
+        return { type: "adobe", src: url };
+    }
+
+    // Calaméo: converte a URL pública /books/ para o endereço de incorporação.
+    if (host === "calameo.com" || host.endsWith(".calameo.com")) {
+        const bookMatch = parsed.pathname.match(/^\/books\/([a-f0-9]+)\/?$/i);
+        const embedMatch = parsed.hostname === "v.calameo.com" &&
+            parsed.searchParams.get("bkcode");
+
+        if (bookMatch) {
+            return {
+                type: "calameo",
+                src: "https://v.calameo.com/?bkcode=" + encodeURIComponent(bookMatch[1])
+            };
+        }
+
+        if (embedMatch) return { type: "calameo", src: url };
+
+        throw new Error("URL do Calaméo não reconhecida.");
+    }
+
+    if (/\.txt$/i.test(parsed.pathname)) return { type: "text", src: url };
+
+    throw new Error("Formato não reconhecido.");
+}
+
+function createMediaFrame(src, className, title) {
+    const frame = document.createElement("iframe");
+    frame.src = src;
+    frame.className = className;
+    frame.title = title;
+    frame.loading = "lazy";
+    frame.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+    frame.allowFullscreen = true;
+    frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+    return frame;
+}
+
+async function loadMediaGallery() {
+    mediaGrid.replaceChildren();
+
+    const response = await fetch("midia.txt?v=" + Date.now());
+    if (!response.ok) throw new Error("Não foi possível carregar midia.txt.");
+
+    const entries = (await response.text())
+        .replace(/\r/g, "")
+        .split("\n")
+        .map(line => line.trim())
+        .filter(line => line && !line.startsWith("#"));
+
+    for (const url of entries) {
+        const card = document.createElement("article");
+        card.className = "mediaItem";
+
+        try {
+            const media = getMediaEmbed(url);
+
+            if (media.type === "video") {
+                card.appendChild(createMediaFrame(
+                    media.src, "mediaVideoFrame", "Vídeo incorporado"
+                ));
+            } else if (media.type === "soundcloud") {
+                card.appendChild(createMediaFrame(
+                    media.src, "mediaSoundcloudFrame", "Áudio do SoundCloud"
+                ));
+            } else if (media.type === "yumpu") {
+                card.appendChild(createMediaFrame(
+                    media.src, "mediaYumpuFrame", "Publicação incorporada do Yumpu"
+                ));
+            } else if (media.type === "calameo") {
+                card.appendChild(createMediaFrame(
+                    media.src, "mediaCalameoFrame", "Publicação incorporada do Calaméo"
+                ));
+            } else if (media.type === "adobe") {
+                card.appendChild(createMediaFrame(
+                    media.src, "mediaAdobeFrame", "Publicação incorporada da Adobe"
+                ));
+            } else if (media.type === "text") {
+                const textResponse = await fetch(media.src);
+                if (!textResponse.ok) throw new Error("Não foi possível carregar o texto.");
+                const raw = await textResponse.text();
+                const content = document.createElement("div");
+                content.className = "mediaTextContent";
+                raw.replace(/\r/g, "").split("\n").forEach(line => {
+                    const p = document.createElement("p");
+                    p.innerHTML = formatTextLine(line);
+                    if (line.trim()) content.appendChild(p);
+                    else content.appendChild(document.createElement("br"));
+                });
+                card.appendChild(content);
+            }
+        } catch (error) {
+            const message = document.createElement("div");
+            message.className = "mediaTextContent";
+            message.textContent = "Não foi possível carregar este conteúdo: " + url;
+            card.appendChild(message);
+        }
+
+        mediaGrid.appendChild(card);
+    }
+}
+
+async function openMedia() {
+    if (
+        transitionBusy ||
+        !["home", "random", "document", "media"].includes(pageState)
+    ) return;
+
+    const token = beginTransition();
+
+    try {
+        if (!(await closeCurrentContent(token))) return;
+
+        await loadMediaGallery();
+        if (!ownsTransition(token)) return;
+
+        mediaWindow.scrollTop = 0;
+        mediaWindow.classList.add("open");
+        await waitForTransition(mediaWindow, "opacity");
+
+        if (!ownsTransition(token)) return;
+        finishTransition(token, "media");
+    } catch (error) {
+        console.error(error);
+        finishTransition(token, "home");
     } finally {
         if (ownsTransition(token)) transitionBusy = false;
     }
@@ -2556,7 +2878,8 @@ sectionItems.forEach(item => {
         const section = item.dataset.section;
 
         if (section === "curriculo") openContent("Currículo");
-        if (section === "portfolio") openContent("Portfólio");
+        if (section === "clipagem") openContent("Clipagem");
+        if (section === "midia") openMedia();
     });
 });
 
@@ -2576,7 +2899,7 @@ async function returnToHome(event) {
     await wait(FADE_DURATION);
 
     if (ownsTransition(token)) {
-        window.location.href = "https://redesencontros.github.io/rdctsite/?skipIntro=1";
+        window.location.href = "https://rdct.me/?skipIntro=1";
     }
 }
 
@@ -2906,7 +3229,7 @@ function shuffle(array) {
 gameButton.addEventListener("click", async () => {
     if (transitionBusy || !catalogLoaded || !deck.length) return;
 
-    if (!["home", "random", "document"].includes(pageState)) return;
+    if (!["home", "random", "document", "media"].includes(pageState)) return;
 
     const previousState = pageState;
     const token = beginTransition();
@@ -2921,14 +3244,22 @@ gameButton.addEventListener("click", async () => {
 
         if (existingScript) existingScript.remove();
 
-       const item = drawNextItem();
+        const item = drawNextItem();
 
+        /* Fecha com fade qualquer janela que esteja ativa antes
+           de apresentar o próximo conteúdo sorteado. */
         if (previousState === "document") {
             await fadeOutLayer(documentFrameWrap, "is-visible");
 
             if (!ownsTransition(token)) return;
 
             documentWindow.classList.remove("open");
+
+        } else if (previousState === "media") {
+            mediaWindow.classList.remove("open");
+            await waitForTransition(mediaWindow, "opacity");
+
+            if (!ownsTransition(token)) return;
         }
 
         await showRandomContent(item, requestId);
@@ -3285,7 +3616,8 @@ async function startOpeningSequence() {
 
     document.getElementById("menuName").classList.add("intro-visible");
     document.getElementById("menuCurriculo").classList.add("intro-visible");
-    document.getElementById("menuPortfolio").classList.add("intro-visible");
+    document.getElementById("menuMidia").classList.add("intro-visible");
+    document.getElementById("menuClipagem").classList.add("intro-visible");
     document.getElementById("backHome").classList.add("intro-visible");
     document.getElementById("emailContact").classList.add("intro-visible");
 
