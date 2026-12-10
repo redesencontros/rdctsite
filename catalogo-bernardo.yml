@@ -1,0 +1,37 @@
+
+name: Atualizar catálogo Bernardo
+
+on:
+  push:
+    paths:
+      - "bernardostumpf/conteudos/**"
+      - "scripts/gerar_catalogo_bernardo.py"
+      - ".github/workflows/catalogo-bernardo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  gerar-catalogo:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Gerar catálogo
+        run: python scripts/gerar_catalogo_bernardo.py
+
+      - name: Salvar catálogo atualizado
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bernardostumpf/catalogo.json
+          git diff --cached --quiet || git commit -m "Atualiza catálogo de conteúdos do Bernardo"
+          git push
