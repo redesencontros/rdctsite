@@ -1,22 +1,12 @@
 [
   {
-    "type": "image",
-    "src": "conteudos/danca.jpg",
-    "title": "danca"
-  },
-  {
-    "type": "image",
-    "src": "conteudos/frasethi1.png",
-    "title": "frasethi1"
-  },
-  {
-    "type": "image",
-    "src": "conteudos/gif1.gif",
-    "title": "gif1"
+    "type": "video",
+    "src": "conteudos/drumnbass.mp4",
+    "title": "drumnbass"
   },
   {
     "type": "video",
-    "src": "conteudos/videonikdb-fragmented.mp4",
-    "title": "videonikdb-fragmented"
+    "src": "conteudos/ludovico.mp4",
+    "title": "ludovico"
   }
 ]
