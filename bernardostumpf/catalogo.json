@@ -91,11 +91,6 @@
   },
   {
     "type": "image",
-    "src": "conteudos/dr1.jpg",
-    "title": "dr1"
-  },
-  {
-    "type": "image",
     "src": "conteudos/dr2.jpg",
     "title": "dr2"
   },
