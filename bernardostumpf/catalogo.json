@@ -1,12 +1,322 @@
 [
   {
     "type": "video",
+    "src": "conteudos/bimotdansecaotica.mp4",
+    "title": "bimotdansecaotica"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/bimotsuite.jpg",
+    "title": "bimotsuite"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/camposonho.jpg",
+    "title": "camposonho"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/comemorata.png",
+    "title": "comemorata"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/coreografia1.png",
+    "title": "coreografia1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/danca1.png",
+    "title": "danca1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/danca2.png",
+    "title": "danca2"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/danca3.png",
+    "title": "danca3"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/danca4.png",
+    "title": "danca4"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/danca5.png",
+    "title": "danca5"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/danca6.png",
+    "title": "danca6"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/danca7.png",
+    "title": "danca7"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/danca8.png",
+    "title": "danca8"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/dancagif.gif",
+    "title": "dancagif"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/darlene1.jpg",
+    "title": "darlene1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/darlene2.jpg",
+    "title": "darlene2"
+  },
+  {
+    "type": "video",
+    "src": "conteudos/dcu.mp4",
+    "title": "dcu"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/dibre.png",
+    "title": "dibre"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/dr1.jpg",
+    "title": "dr1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/dr2.jpg",
+    "title": "dr2"
+  },
+  {
+    "type": "video",
     "src": "conteudos/drumnbass.mp4",
     "title": "drumnbass"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/escavacoes1.jpg",
+    "title": "escavacoes1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/escavacoes2.jpg",
+    "title": "escavacoes2"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/escavacoes3.jpg",
+    "title": "escavacoes3"
+  },
+  {
+    "type": "video",
+    "src": "conteudos/h2.mp4",
+    "title": "h2"
+  },
+  {
+    "type": "video",
+    "src": "conteudos/ignorantes.mp4",
+    "title": "ignorantes"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/jimmy1.jpg",
+    "title": "jimmy1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/jimmy2.jpg",
+    "title": "jimmy2"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/jimmy3.jpg",
+    "title": "jimmy3"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/jimmy4.jpg",
+    "title": "jimmy4"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/jimmy5.jpg",
+    "title": "jimmy5"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/joga1.png",
+    "title": "joga1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/joga10.png",
+    "title": "joga10"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/joga2.png",
+    "title": "joga2"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/joga3.png",
+    "title": "joga3"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/joga4.png",
+    "title": "joga4"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/joga5.png",
+    "title": "joga5"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/joga6.png",
+    "title": "joga6"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/joga7.png",
+    "title": "joga7"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/joga8.png",
+    "title": "joga8"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/joga9.png",
+    "title": "joga9"
   },
   {
     "type": "video",
     "src": "conteudos/ludovico.mp4",
     "title": "ludovico"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/morro1.png",
+    "title": "morro1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/morro2.png",
+    "title": "morro2"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/morro3.png",
+    "title": "morro3"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/morro4.png",
+    "title": "morro4"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/morro5.png",
+    "title": "morro5"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/morro6.png",
+    "title": "morro6"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/morro7.png",
+    "title": "morro7"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/morro8.png",
+    "title": "morro8"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/paguro1.jpg",
+    "title": "paguro1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/paguro2.png",
+    "title": "paguro2"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/pagurox.png",
+    "title": "pagurox"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/remostra1.png",
+    "title": "remostra1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/remostra2.png",
+    "title": "remostra2"
+  },
+  {
+    "type": "video",
+    "src": "conteudos/rodeio.mp4",
+    "title": "rodeio"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/royalty1.jpg",
+    "title": "royalty1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/royalty2.jpg",
+    "title": "royalty2"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/still.jpg",
+    "title": "still"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/uh.jpg",
+    "title": "uh"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/urba1.jpg",
+    "title": "urba1"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/urba2.jpg",
+    "title": "urba2"
+  },
+  {
+    "type": "image",
+    "src": "conteudos/urbagif.gif",
+    "title": "urbagif"
+  },
+  {
+    "type": "video",
+    "src": "conteudos/versus.mp4",
+    "title": "versus"
   }
 ]
