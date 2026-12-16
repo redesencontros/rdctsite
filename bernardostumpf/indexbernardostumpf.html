@@ -28,6 +28,24 @@ html, body {
     -webkit-user-select: none;
     user-select: none;
 }
+/* =====================================================
+   BLOQUEIO DE SELEÇÃO DE TEXTO
+===================================================== */
+
+*,
+*::before,
+*::after {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+}
+
+/* EXCEÇÃO: EMAIL */
+
+#emailContact,
+#emailContact * {
+    -webkit-user-select: text !important;
+    user-select: text !important;
+}
 
 /* =====================================================
    TYPOGRAPHY
@@ -123,8 +141,8 @@ html, body {
 .menuItem.intro-visible { opacity: 1; }
 .menuItem:hover { color: #888; }
 
-#menuCurriculo { bottom: calc(3vh + 95px); }
-#menuMidia { bottom: calc(3vh + 70px); }
+#menuMidia { bottom: calc(3vh + 95px); }
+#menuCurriculo { bottom: calc(3vh + 70px); }
 #menuClipagem { bottom: calc(3vh + 45px); }
 
 /* =====================================================
@@ -193,9 +211,9 @@ html, body {
 .mediaTextContent a { color: inherit; text-decoration: underline; }
 
 @media (max-width: 800px) {
-    #menuCurriculo { top: 35px; bottom: auto; }
-    #menuMidia { top: 57px; bottom: auto; }
-    #menuClipagem { top: 79px; bottom: auto; }
+   #menuMidia { top: 35px; bottom: auto; }
+#menuCurriculo { top: 57px; bottom: auto; }
+#menuClipagem { top: 79px; bottom: auto; }
 
     #randomWindow.contentWindow,
     #documentWindow.contentWindow,
@@ -302,14 +320,42 @@ html, body {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+    transition: none;
 }
 
 #randomLayer.is-visible {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.6s ease;
+    transition: none;
+}
+
+/* GLITCH DE TROCA DE CANAL — aplicado somente ao elemento de conteúdo */
+@keyframes randomGlitchOut {
+    0%   { opacity: 1; transform: translateX(0) scaleY(1); filter: none; clip-path: inset(0); }
+    18%  { opacity: 1; transform: translateX(var(--glitch-out-x1)) scaleY(.96); filter: saturate(2) contrast(1.8) drop-shadow(var(--glitch-rgb) 0 #f00) drop-shadow(var(--glitch-rgb-negative) 0 #0ff); clip-path: inset(var(--glitch-out-clip1-top) 0 var(--glitch-out-clip1-bottom) 0); }
+    34%  { opacity: 1; transform: translateX(var(--glitch-out-x2)) scaleY(1.03); filter: contrast(2.4) brightness(1.5); clip-path: inset(var(--glitch-out-clip2-top) 0 var(--glitch-out-clip2-bottom) 0); }
+    52%  { opacity: .85; transform: translateX(var(--glitch-out-x3)) scaleY(.12); filter: saturate(0) contrast(3); clip-path: inset(48% 0 48% 0); }
+    70%  { opacity: .35; transform: translateX(var(--glitch-out-x4)) scaleY(.035); filter: brightness(3); clip-path: inset(49% 0 49% 0); }
+    100% { opacity: 0; transform: translateX(0) scaleY(0); filter: none; clip-path: inset(50% 0 50% 0); }
+}
+
+@keyframes randomGlitchIn {
+    0%   { opacity: 0; transform: translateX(0) scaleY(0); filter: brightness(3); clip-path: inset(50% 0 50% 0); }
+    22%  { opacity: .9; transform: translateX(var(--glitch-in-x1)) scaleY(.06); filter: saturate(0) contrast(3); clip-path: inset(48% 0 48% 0); }
+    42%  { opacity: 1; transform: translateX(var(--glitch-in-x2)) scaleY(1.04); filter: contrast(2) drop-shadow(var(--glitch-rgb) 0 #f00) drop-shadow(var(--glitch-rgb-negative) 0 #0ff); clip-path: inset(var(--glitch-in-clip1-top) 0 var(--glitch-in-clip1-bottom) 0); }
+    62%  { opacity: .8; transform: translateX(var(--glitch-in-x3)) scaleY(.97); filter: saturate(2) contrast(1.7); clip-path: inset(var(--glitch-in-clip2-top) 0 var(--glitch-in-clip2-bottom) 0); }
+    80%  { opacity: 1; transform: translateX(var(--glitch-in-x4)) scaleY(1); filter: contrast(1.3); clip-path: inset(0); }
+    100% { opacity: 1; transform: translateX(0) scaleY(1); filter: none; clip-path: inset(0); }
+}
+
+#randomLayer > .glitch-out {
+    animation: randomGlitchOut 280ms steps(1, end) both;
+    pointer-events: none;
+}
+
+#randomLayer > .glitch-in {
+    animation: randomGlitchIn 380ms steps(1, end) both;
 }
 
 #documentWindow {
@@ -1100,6 +1146,14 @@ html, body {
 ================================================== -->
 
 <script>
+
+    /* =====================================================
+   BLOQUEIO DO MENU DE CONTEXTO
+===================================================== */
+
+document.addEventListener("contextmenu", function(event) {
+    event.preventDefault();
+});
 
 (() => {
 
@@ -2247,6 +2301,48 @@ const soundToggleButton = document.getElementById("soundToggleButton");
 
 let pageSoundEnabled = true;
 
+/* Som curto que acompanha a troca de conteúdo do botão. */
+const transitionAudio = new Audio("../ativos/audio/botao.mp3");
+transitionAudio.preload = "auto";
+transitionAudio.volume = 0;
+let transitionAudioFrame = 0;
+
+function playTransitionSound() {
+    cancelAnimationFrame(transitionAudioFrame);
+
+    transitionAudio.pause();
+    transitionAudio.currentTime = 0;
+    transitionAudio.muted = !pageSoundEnabled;
+    transitionAudio.volume = 0;
+
+    if (!pageSoundEnabled) return;
+
+    const startedAt = performance.now();
+    const baseVolume = 0.72;
+    const fadeInMs = 45;
+    const fadeOutMs = 140;
+
+    const updateVolume = () => {
+        if (transitionAudio.paused) return;
+
+        const elapsed = performance.now() - startedAt;
+        const durationMs = Number.isFinite(transitionAudio.duration)
+            ? transitionAudio.duration * 1000
+            : 0;
+        const fadeIn = Math.min(1, elapsed / fadeInMs);
+        const remaining = durationMs
+            ? Math.max(0, (durationMs - transitionAudio.currentTime * 1000) / fadeOutMs)
+            : 1;
+
+        transitionAudio.volume = baseVolume * Math.min(fadeIn, remaining);
+        transitionAudioFrame = requestAnimationFrame(updateVolume);
+    };
+
+    transitionAudio.play().then(() => {
+        updateVolume();
+    }).catch(() => {});
+}
+
 closeContentButton.addEventListener("click", async () => {
     if (transitionBusy) return;
 
@@ -2254,7 +2350,7 @@ closeContentButton.addEventListener("click", async () => {
         const token = beginTransition();
 
         try {
-            await fadeOutLayer(randomLayer, "is-visible");
+            await hideRandomContentWithGlitch();
 
             if (!ownsTransition(token)) return;
 
@@ -2298,6 +2394,13 @@ closeContentButton.addEventListener("click", async () => {
 
 soundToggleButton.addEventListener("click", () => {
     pageSoundEnabled = !pageSoundEnabled;
+    transitionAudio.muted = !pageSoundEnabled;
+    if (!pageSoundEnabled) {
+        transitionAudio.pause();
+        transitionAudio.currentTime = 0;
+        cancelAnimationFrame(transitionAudioFrame);
+        transitionAudio.volume = 0;
+    }
 
     soundToggleButton.classList.toggle(
         "is-muted",
@@ -2610,6 +2713,60 @@ function stopRandomMedia() {
     });
 }
 
+function randomGlitchValue(min, max, decimals = 0) {
+    const value = min + Math.random() * (max - min);
+    return decimals ? Number(value.toFixed(decimals)) : Math.round(value);
+}
+
+function setRandomGlitchParameters(content) {
+    const values = {
+        "--glitch-out-x1": `${-randomGlitchValue(5, 8)}px`,
+        "--glitch-out-x2": `${randomGlitchValue(7, 10)}px`,
+        "--glitch-out-x3": `${-randomGlitchValue(3, 5)}px`,
+        "--glitch-out-x4": `${randomGlitchValue(2, 4)}px`,
+        "--glitch-in-x1": `${randomGlitchValue(6, 9)}px`,
+        "--glitch-in-x2": `${-randomGlitchValue(5, 7)}px`,
+        "--glitch-in-x3": `${randomGlitchValue(3, 5)}px`,
+        "--glitch-in-x4": `${-randomGlitchValue(1, 3)}px`,
+        "--glitch-rgb": `${randomGlitchValue(5, 8)}px`,
+        "--glitch-rgb-negative": `${-randomGlitchValue(5, 8)}px`,
+        "--glitch-out-clip1-top": `${randomGlitchValue(9, 14)}%`,
+        "--glitch-out-clip1-bottom": `${randomGlitchValue(65, 71)}%`,
+        "--glitch-out-clip2-top": `${randomGlitchValue(39, 45)}%`,
+        "--glitch-out-clip2-bottom": `${randomGlitchValue(35, 41)}%`,
+        "--glitch-in-clip1-top": `${randomGlitchValue(35, 41)}%`,
+        "--glitch-in-clip1-bottom": `${randomGlitchValue(10, 15)}%`,
+        "--glitch-in-clip2-top": `${randomGlitchValue(6, 10)}%`,
+        "--glitch-in-clip2-bottom": `${randomGlitchValue(61, 67)}%`
+    };
+
+    Object.entries(values).forEach(([property, value]) => {
+        content.style.setProperty(property, value);
+    });
+}
+
+async function animateRandomGlitch(direction) {
+    const content = randomLayer.firstElementChild;
+    if (!content) return;
+
+    const className = direction === "out" ? "glitch-out" : "glitch-in";
+    const duration = direction === "out" ? 300 : 400;
+
+    setRandomGlitchParameters(content);
+    content.classList.remove("glitch-out", "glitch-in");
+    void content.offsetWidth;
+    content.classList.add(className);
+
+    await new Promise(resolve => setTimeout(resolve, duration));
+
+    content.classList.remove(className);
+}
+
+async function hideRandomContentWithGlitch() {
+    await animateRandomGlitch("out");
+    randomLayer.classList.remove("is-visible");
+}
+
 async function fadeOutLayer(element, className) {
     if (!element.classList.contains(className)) return;
 
@@ -2636,9 +2793,9 @@ function prepareRandomDisplay() {
 
 async function closeCurrentContent(token) {
     if (pageState === "random") {
-        stopRandomMedia();
-        await fadeOutLayer(randomLayer, "is-visible");
+        await hideRandomContentWithGlitch();
         if (!ownsTransition(token)) return false;
+        stopRandomMedia();
         randomWindow.classList.remove("open");
     } else if (pageState === "document") {
         await fadeOutLayer(documentFrameWrap, "is-visible");
@@ -3235,7 +3392,14 @@ gameButton.addEventListener("click", async () => {
     const token = beginTransition();
     const requestId = ++currentRequest;
 
+    playTransitionSound();
+
     try {
+        if (previousState === "random") {
+            await hideRandomContentWithGlitch();
+            if (!ownsTransition(token)) return;
+        }
+
         stopRandomMedia();
 
         const existingScript = document.getElementById(
@@ -3269,11 +3433,10 @@ gameButton.addEventListener("click", async () => {
             requestId !== currentRequest
         ) return;
 
-        if (previousState === "random") {
-            randomLayer.classList.add("is-visible");
-        } else {
-            await fadeInLayer(randomLayer, "is-visible");
-        }
+        randomLayer.classList.add("is-visible");
+        await nextFrame();
+        await nextFrame();
+        await animateRandomGlitch("in");
 
         if (!ownsTransition(token)) return;
 
