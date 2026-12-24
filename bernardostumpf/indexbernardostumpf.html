@@ -1007,10 +1007,6 @@ html, body {
         scrollbar-width: none;
     }
 }
-/* =====================================================
-   INDICADOR DE CARREGAMENTO DO SORTEIO
-===================================================== */
-
 #randomWindow.random-loading::after {
     content: "";
     position: absolute;
@@ -1019,18 +1015,19 @@ html, body {
     width: 28px;
     height: 28px;
     margin: -14px 0 0 -14px;
-    box-sizing: border-box;
-    border: 2px solid var(--panel-border);
-    border-top-color: var(--page-fg);
+    border: 2px solid #999;
+    border-top-color: #111;
     border-radius: 50%;
+    box-sizing: border-box;
     animation: loadingSpin 0.8s linear infinite;
     pointer-events: none;
-    z-index: 100;
+    z-index: 999999;
 }
 
 @keyframes loadingSpin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 @media (max-width: 800px) {
@@ -1038,12 +1035,6 @@ html, body {
         width: 26px;
         height: 26px;
         margin: -13px 0 0 -13px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #randomWindow.random-loading::after {
-        animation-duration: 2s;
     }
 }
 </style>
@@ -2732,6 +2723,8 @@ async function startSeamlessVideo(video, url) {
 function stopRandomMedia() {
     stopCurrentAudio();
 
+    randomWindow.classList.remove("random-loading");
+
     randomLayer.querySelectorAll("video, audio").forEach(media => {
         try {
             media.pause();
@@ -3665,7 +3658,10 @@ if (preloadedText.has(url)) {
 ===================================================== */
 function waitForVideoReady(video) {
     return new Promise((resolve, reject) => {
-        if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+        if (
+            video.readyState >=
+            HTMLMediaElement.HAVE_FUTURE_DATA
+        ) {
             resolve();
             return;
         }
@@ -3713,7 +3709,7 @@ async function showRandomContent(item, requestId) {
 
             randomLayer.appendChild(img);
 
-        } else if (item.type === "video") {
+       } else if (item.type === "video") {
     const video = document.createElement("video");
 
     video.className = "randomVideo";
@@ -3725,21 +3721,21 @@ async function showRandomContent(item, requestId) {
 
     randomLayer.appendChild(video);
 
-    const readyPromise = waitForVideoReady(video);
-
-    /* Evita mostrar o indicador em carregamentos muito rápidos. */
+    /* Só mostra o indicador se o carregamento demorar. */
     const loadingTimer = setTimeout(() => {
-        if (
-            requestId === currentRequest &&
-            video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
-        ) {
-            randomWindow.classList.add("random-loading");
-        }
-    }, 120);
+    if (
+        requestId === currentRequest &&
+        video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
+    ) {
+        randomWindow.classList.add("random-loading");
+    }
+}, 120);
 
     try {
         try {
-            await startSeamlessVideo(video, url);
+        /* Primeiro tenta iniciar a reprodução via MSE. */
+        await startSeamlessVideo(video, url);
+
         } catch (error) {
             if (error.name === "AbortError") throw error;
 
@@ -3753,8 +3749,10 @@ async function showRandomContent(item, requestId) {
                 video._mseObjectURL = null;
             }
 
+            /* Se o MSE falhar, utiliza o MP4 convencional. */
             video.loop = true;
             video.src = url;
+            video.load();
 
             video.play().catch(playError => {
                 console.log(
@@ -3764,7 +3762,8 @@ async function showRandomContent(item, requestId) {
             });
         }
 
-        await readyPromise;
+        /* Agora aguarda o método escolhido ficar pronto. */
+        await waitForVideoReady(video);
 
     } finally {
         clearTimeout(loadingTimer);
