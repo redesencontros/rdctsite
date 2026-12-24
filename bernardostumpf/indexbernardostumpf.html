@@ -1007,7 +1007,45 @@ html, body {
         scrollbar-width: none;
     }
 }
+/* =====================================================
+   INDICADOR DE CARREGAMENTO DO SORTEIO
+===================================================== */
 
+#randomWindow.random-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 28px;
+    height: 28px;
+    margin: -14px 0 0 -14px;
+    box-sizing: border-box;
+    border: 2px solid var(--panel-border);
+    border-top-color: var(--page-fg);
+    border-radius: 50%;
+    animation: loadingSpin 0.8s linear infinite;
+    pointer-events: none;
+    z-index: 100;
+}
+
+@keyframes loadingSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 800px) {
+    #randomWindow.random-loading::after {
+        width: 26px;
+        height: 26px;
+        margin: -13px 0 0 -13px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #randomWindow.random-loading::after {
+        animation-duration: 2s;
+    }
+}
 </style>
 </head>
 
@@ -3625,7 +3663,32 @@ if (preloadedText.has(url)) {
 /* =====================================================
    EXIBIR CONTEÚDO SORTEADO
 ===================================================== */
+function waitForVideoReady(video) {
+    return new Promise((resolve, reject) => {
+        if (video.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA) {
+            resolve();
+            return;
+        }
 
+        const onReady = () => {
+            cleanup();
+            resolve();
+        };
+
+        const onError = () => {
+            cleanup();
+            reject(new Error("Não foi possível carregar o vídeo."));
+        };
+
+        const cleanup = () => {
+            video.removeEventListener("canplay", onReady);
+            video.removeEventListener("error", onError);
+        };
+
+        video.addEventListener("canplay", onReady);
+        video.addEventListener("error", onError);
+    });
+}
 async function showRandomContent(item, requestId) {
     prepareRandomDisplay();
 
@@ -3651,40 +3714,62 @@ async function showRandomContent(item, requestId) {
             randomLayer.appendChild(img);
 
         } else if (item.type === "video") {
-            const video = document.createElement("video");
+    const video = document.createElement("video");
 
-            video.className = "randomVideo";
-            video.autoplay = true;
-            video.playsInline = true;
-            video.controls = false;
-            video.preload = "auto";
-            video.muted = !pageSoundEnabled;
+    video.className = "randomVideo";
+    video.autoplay = true;
+    video.playsInline = true;
+    video.controls = false;
+    video.preload = "auto";
+    video.muted = !pageSoundEnabled;
 
-            randomLayer.appendChild(video);
+    randomLayer.appendChild(video);
 
-            startSeamlessVideo(video, url).catch(error => {
-                if (error.name === "AbortError") return;
+    const readyPromise = waitForVideoReady(video);
 
-                console.error("Loop contínuo indisponível:", error);
+    /* Evita mostrar o indicador em carregamentos muito rápidos. */
+    const loadingTimer = setTimeout(() => {
+        if (
+            requestId === currentRequest &&
+            video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA
+        ) {
+            randomWindow.classList.add("random-loading");
+        }
+    }, 120);
 
-                if (video._mseObjectURL) {
-                    video.removeAttribute("src");
-                    video.load();
+    try {
+        try {
+            await startSeamlessVideo(video, url);
+        } catch (error) {
+            if (error.name === "AbortError") throw error;
 
-                    URL.revokeObjectURL(video._mseObjectURL);
-                    video._mseObjectURL = null;
-                }
+            console.error("Loop contínuo indisponível:", error);
 
-                video.loop = true;
-                video.src = url;
+            if (video._mseObjectURL) {
+                video.removeAttribute("src");
+                video.load();
 
-                video.play().catch(playError => {
-                    console.log(
-                        "Reprodução automática bloqueada:",
-                        playError
-                    );
-                });
+                URL.revokeObjectURL(video._mseObjectURL);
+                video._mseObjectURL = null;
+            }
+
+            video.loop = true;
+            video.src = url;
+
+            video.play().catch(playError => {
+                console.log(
+                    "Reprodução automática bloqueada:",
+                    playError
+                );
             });
+        }
+
+        await readyPromise;
+
+    } finally {
+        clearTimeout(loadingTimer);
+        randomWindow.classList.remove("random-loading");
+    }
 
         } else if (item.type === "audio") {
             const audio = document.createElement("audio");
