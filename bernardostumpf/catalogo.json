@@ -1,8 +1,13 @@
 [
   {
     "type": "video",
-    "src": "conteudos/bimotdansecaotica.mp4",
-    "title": "bimotdansecaotica"
+    "src": "conteudos/besouro-fmp4.mp4",
+    "title": "besouro-fmp4"
+  },
+  {
+    "type": "video",
+    "src": "conteudos/bimotdanseacotica-fmp4.mp4",
+    "title": "bimotdanseacotica-fmp4"
   },
   {
     "type": "image",
@@ -10,14 +15,19 @@
     "title": "bimotsuite"
   },
   {
-    "type": "image",
-    "src": "conteudos/camposonho.jpg",
-    "title": "camposonho"
+    "type": "video",
+    "src": "conteudos/camposonho_fmp4.mp4",
+    "title": "camposonho_fmp4"
   },
   {
     "type": "image",
     "src": "conteudos/comemorata.png",
     "title": "comemorata"
+  },
+  {
+    "type": "video",
+    "src": "conteudos/coreografia-fmp4.mp4",
+    "title": "coreografia-fmp4"
   },
   {
     "type": "image",
@@ -41,28 +51,8 @@
   },
   {
     "type": "image",
-    "src": "conteudos/danca4.png",
-    "title": "danca4"
-  },
-  {
-    "type": "image",
     "src": "conteudos/danca5.png",
     "title": "danca5"
-  },
-  {
-    "type": "image",
-    "src": "conteudos/danca6.png",
-    "title": "danca6"
-  },
-  {
-    "type": "image",
-    "src": "conteudos/danca7.png",
-    "title": "danca7"
-  },
-  {
-    "type": "image",
-    "src": "conteudos/danca8.png",
-    "title": "danca8"
   },
   {
     "type": "image",
@@ -81,8 +71,8 @@
   },
   {
     "type": "video",
-    "src": "conteudos/dcu.mp4",
-    "title": "dcu"
+    "src": "conteudos/dcu_fmp4.mp4",
+    "title": "dcu_fmp4"
   },
   {
     "type": "image",
@@ -90,14 +80,14 @@
     "title": "dibre"
   },
   {
-    "type": "image",
-    "src": "conteudos/dr2.jpg",
-    "title": "dr2"
+    "type": "video",
+    "src": "conteudos/dnb_fmp4.mp4",
+    "title": "dnb_fmp4"
   },
   {
     "type": "video",
-    "src": "conteudos/drumnbass.mp4",
-    "title": "drumnbass"
+    "src": "conteudos/dr_fmp4.mp4",
+    "title": "dr_fmp4"
   },
   {
     "type": "image",
@@ -116,13 +106,18 @@
   },
   {
     "type": "video",
-    "src": "conteudos/h2.mp4",
-    "title": "h2"
+    "src": "conteudos/h2_fmp4.mp4",
+    "title": "h2_fmp4"
   },
   {
     "type": "video",
-    "src": "conteudos/ignorantes.mp4",
-    "title": "ignorantes"
+    "src": "conteudos/hipo_fmp4.mp4",
+    "title": "hipo_fmp4"
+  },
+  {
+    "type": "video",
+    "src": "conteudos/igno_fmp4.mp4",
+    "title": "igno_fmp4"
   },
   {
     "type": "image",
@@ -200,11 +195,6 @@
     "title": "joga9"
   },
   {
-    "type": "video",
-    "src": "conteudos/ludovico.mp4",
-    "title": "ludovico"
-  },
-  {
     "type": "image",
     "src": "conteudos/morro1.png",
     "title": "morro1"
@@ -260,6 +250,11 @@
     "title": "pagurox"
   },
   {
+    "type": "video",
+    "src": "conteudos/passinho_fmp4.mp4",
+    "title": "passinho_fmp4"
+  },
+  {
     "type": "image",
     "src": "conteudos/remostra1.png",
     "title": "remostra1"
@@ -271,8 +266,8 @@
   },
   {
     "type": "video",
-    "src": "conteudos/rodeio.mp4",
-    "title": "rodeio"
+    "src": "conteudos/rodeio_fmp4.mp4",
+    "title": "rodeio_fmp4"
   },
   {
     "type": "image",
@@ -288,6 +283,11 @@
     "type": "image",
     "src": "conteudos/still.jpg",
     "title": "still"
+  },
+  {
+    "type": "video",
+    "src": "conteudos/still_fmp4.mp4",
+    "title": "still_fmp4"
   },
   {
     "type": "image",
@@ -311,7 +311,7 @@
   },
   {
     "type": "video",
-    "src": "conteudos/versus.mp4",
-    "title": "versus"
+    "src": "conteudos/versus_fmp4.mp4",
+    "title": "versus_fmp4"
   }
 ]
