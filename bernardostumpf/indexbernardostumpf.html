@@ -567,6 +567,12 @@ html, body {
     display: flex;
 }
 
+/* RECORTE LATERAL — remove a coluna extrema de cada lado */
+.randomMedia,
+.randomVideo {
+    clip-path: inset(0.2% 0.2%);
+}
+
 .randomMedia {
     display: block;
     max-width: 100%;
@@ -588,7 +594,6 @@ html, body {
     outline: 0 !important;
     box-shadow: none !important;
     background: transparent !important;
-    clip-path: inset(1px 0 1px 0);
 }
 
 .randomText {
